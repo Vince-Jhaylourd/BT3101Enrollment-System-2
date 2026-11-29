@@ -18,6 +18,7 @@ namespace Model
         public DateTime DateOfBirth { get; set; }
         public string ContactNo { get; set; }
         public string GuardianName { get; set; }
+        public string Relationship { get; set; }
         public string GuardianContact { get; set; }
         public string Address { get; set; }
 

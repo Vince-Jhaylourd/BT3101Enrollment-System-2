@@ -70,6 +70,7 @@ namespace BusinessLogic
                     DateOfBirth TEXT NOT NULL,
                     ContactNo TEXT NOT NULL,
                     GuardianName TEXT NOT NULL,
+                    Relationship TEXT NOT NULL,
                     GuardianContact TEXT NOT NULL,
                     Address TEXT NULL,
                     IsDeleted INTEGER NOT NULL DEFAULT 0,
@@ -211,6 +212,37 @@ namespace BusinessLogic
                         {
                             alterCommand.CommandText =
                                 "ALTER TABLE Sections ADD COLUMN Capacity INTEGER NOT NULL DEFAULT 40;";
+
+                            alterCommand.ExecuteNonQuery();
+                        }
+                    }
+
+                }
+                //
+                using (var checkCommand = connection.CreateCommand())
+                {
+                    checkCommand.CommandText = "PRAGMA table_info(Students);";
+
+                    bool hasRelationship = false;
+
+                    using (var reader = checkCommand.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader["name"].ToString() == "Relationship")
+                            {
+                                hasRelationship = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!hasRelationship)
+                    {
+                        using (var alterCommand = connection.CreateCommand())
+                        {
+                            alterCommand.CommandText =
+                                "ALTER TABLE Students ADD COLUMN Relationship TEXT NOT NULL DEFAULT '';";
 
                             alterCommand.ExecuteNonQuery();
                         }
