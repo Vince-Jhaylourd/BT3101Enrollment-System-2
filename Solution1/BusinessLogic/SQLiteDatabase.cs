@@ -1,4 +1,4 @@
-﻿using BusinessLogic;
+﻿
 using System;
 using System.IO;
 using Microsoft.Data.Sqlite;
@@ -8,7 +8,6 @@ namespace BusinessLogic
     public class SQLiteDatabase
     {
         private readonly string _connectionString;
-
 
         public SQLiteDatabase()
         {
@@ -57,21 +56,37 @@ namespace BusinessLogic
                 CREATE TABLE IF NOT EXISTS Students
                 (
                     StudentId INTEGER PRIMARY KEY AUTOINCREMENT,
+
                     LRN TEXT NOT NULL
                         CHECK (
                             length(LRN) = 12
                             AND LRN NOT GLOB '*[^0-9]*'
                         ),
+
                     LastName TEXT NOT NULL,
                     FirstName TEXT NOT NULL,
                     MiddleName TEXT NULL,
+
                     Gender TEXT NOT NULL
                         CHECK (Gender IN ('Male', 'Female')),
+
                     DateOfBirth TEXT NOT NULL,
                     ContactNo TEXT NOT NULL,
                     GuardianName TEXT NOT NULL,
+                    Relationship TEXT NOT NULL,
                     GuardianContact TEXT NOT NULL,
                     Address TEXT NULL,
+
+                    -- STUDENT TYPE INFORMATION
+                    StudentType TEXT NOT NULL DEFAULT 'New Student',
+                    PreviousSchool TEXT NULL,
+                    PreviousSchoolYear TEXT NULL,
+
+                    -- DOCUMENT REQUIREMENTS
+                    HasBirthCertificate INTEGER NOT NULL DEFAULT 0,
+                    HasGoodMoral INTEGER NOT NULL DEFAULT 0,
+                    HasForm138 INTEGER NOT NULL DEFAULT 0,
+
                     IsDeleted INTEGER NOT NULL DEFAULT 0,
                     CreatedAt TEXT NOT NULL DEFAULT (datetime('now'))
                 );
@@ -93,15 +108,15 @@ namespace BusinessLogic
 
                     UNIQUE (SectionName, GradeLevel, SchoolYear)
                 );
-                
+
+
                 -- SAMPLE SECTIONS
-                   
-                    INSERT OR IGNORE INTO Sections
+                INSERT OR IGNORE INTO Sections
                     (SectionName, GradeLevel, SchoolYear)
-                    VALUES
+                VALUES
                     ('Section A', 'Grade 1', '2026-2027'),
                     ('Section B', 'Grade 1', '2026-2027'),
-    
+
                     ('Section C', 'Grade 2', '2026-2027'),
                     ('Section D', 'Grade 2', '2026-2027'),
 
@@ -187,34 +202,103 @@ namespace BusinessLogic
                     command.ExecuteNonQuery();
                 }
 
-                using (var checkCommand = connection.CreateCommand())
+                // CHECK SECTIONS CAPACITY COLUMN
+                EnsureColumnExists(
+                    connection,
+                    "Sections",
+                    "Capacity",
+                    "INTEGER NOT NULL DEFAULT 40"
+                );
+
+                // CHECK STUDENTS RELATIONSHIP COLUMN
+                EnsureColumnExists(
+                    connection,
+                    "Students",
+                    "Relationship",
+                    "TEXT NOT NULL DEFAULT ''"
+                );
+
+                // CHECK STUDENT DOCUMENT COLUMNS
+                EnsureColumnExists(
+                    connection,
+                    "Students",
+                    "HasBirthCertificate",
+                    "INTEGER NOT NULL DEFAULT 0"
+                );
+
+                EnsureColumnExists(
+                    connection,
+                    "Students",
+                    "HasGoodMoral",
+                    "INTEGER NOT NULL DEFAULT 0"
+                );
+
+                EnsureColumnExists(
+                    connection,
+                    "Students",
+                    "HasForm138",
+                    "INTEGER NOT NULL DEFAULT 0"
+                );
+
+                // CHECK STUDENT TYPE COLUMNS
+                EnsureColumnExists(
+                    connection,
+                    "Students",
+                    "StudentType",
+                    "TEXT NOT NULL DEFAULT 'New Student'"
+                );
+
+                EnsureColumnExists(
+                    connection,
+                    "Students",
+                    "PreviousSchool",
+                    "TEXT NULL"
+                );
+
+                EnsureColumnExists(
+                    connection,
+                    "Students",
+                    "PreviousSchoolYear",
+                    "TEXT NULL"
+                );
+            }
+        }
+
+        // CHECK IF A COLUMN EXISTS
+        private void EnsureColumnExists(
+            SqliteConnection connection,
+            string tableName,
+            string columnName,
+            string columnDefinition)
+        {
+            bool columnExists = false;
+
+            using (var checkCommand = connection.CreateCommand())
+            {
+                checkCommand.CommandText =
+                    $"PRAGMA table_info({tableName});";
+
+                using (var reader = checkCommand.ExecuteReader())
                 {
-                    checkCommand.CommandText = "PRAGMA table_info(Sections);";
-
-                    bool hasCapacity = false;
-
-                    using (var reader = checkCommand.ExecuteReader())
+                    while (reader.Read())
                     {
-                        while (reader.Read())
+                        if (reader["name"].ToString() == columnName)
                         {
-                            if (reader["name"].ToString() == "Capacity")
-                            {
-                                hasCapacity = true;
-                                break;
-                            }
+                            columnExists = true;
+                            break;
                         }
                     }
+                }
+            }
 
-                    if (!hasCapacity)
-                    {
-                        using (var alterCommand = connection.CreateCommand())
-                        {
-                            alterCommand.CommandText =
-                                "ALTER TABLE Sections ADD COLUMN Capacity INTEGER NOT NULL DEFAULT 40;";
+            if (!columnExists)
+            {
+                using (var alterCommand = connection.CreateCommand())
+                {
+                    alterCommand.CommandText =
+                        $"ALTER TABLE {tableName} ADD COLUMN {columnName} {columnDefinition};";
 
-                            alterCommand.ExecuteNonQuery();
-                        }
-                    }
+                    alterCommand.ExecuteNonQuery();
                 }
             }
         }
