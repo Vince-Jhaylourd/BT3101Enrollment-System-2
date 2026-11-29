@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using Model;
 using Microsoft.Data.Sqlite;
@@ -15,8 +16,7 @@ namespace BusinessLogic.Repository
             _database.InitializeDatabase();
         }
 
-
-        // Get tuition fee based on grade level
+        // GET TUITION FEE
         public decimal GetTuitionFee(string gradeLevel)
         {
             switch (gradeLevel)
@@ -34,7 +34,7 @@ namespace BusinessLogic.Repository
             }
         }
 
-        // Get mandatory school fees based on grade level
+        // GET MANDATORY SCHOOL FEES
         public decimal GetMandatorySchoolFees(string gradeLevel)
         {
             switch (gradeLevel)
@@ -52,7 +52,7 @@ namespace BusinessLogic.Repository
             }
         }
 
-        // Calculate scholarship/discount amount
+        // CALCULATE DISCOUNT
         public decimal CalculateDiscount(
             decimal tuitionFee,
             decimal discountPercent)
@@ -60,7 +60,7 @@ namespace BusinessLogic.Repository
             return tuitionFee * (discountPercent / 100);
         }
 
-        // Calculate final assessment
+        // CALCULATE TOTAL ASSESSMENT
         public decimal CalculateTotalAssessment(
             decimal tuitionFee,
             decimal mandatorySchoolFees,
@@ -68,6 +68,155 @@ namespace BusinessLogic.Repository
         {
             return tuitionFee + mandatorySchoolFees - discountAmount;
         }
+
+        // CREATE THE FIVE CHARGES FOR AN ASSESSMENT
+        private void CreateAssessmentCharges(
+            SqliteConnection connection,
+            SqliteTransaction transaction,
+            int assessmentId,
+            string gradeLevel,
+            decimal totalFees,
+            decimal discount)
+        {
+            decimal tuition = GetTuitionFee(gradeLevel);
+            decimal mandatoryFees = GetMandatorySchoolFees(gradeLevel);
+
+            if (tuition <= 0 || mandatoryFees <= 0)
+            {
+                throw new Exception("Invalid grade level for assessment charges.");
+            }
+
+            if (discount < 0 || discount > tuition)
+            {
+                throw new Exception("Invalid scholarship discount amount.");
+            }
+
+            decimal expectedTotal = tuition + mandatoryFees - discount;
+
+            if (Math.Abs(expectedTotal - totalFees) > 0.01m)
+            {
+                throw new Exception(
+                    "Assessment total does not match the tuition, mandatory fees, and discount."
+                );
+            }
+
+            // Divide the scholarship discount into four portions.
+            decimal discountPerQuarter = Math.Round(
+                discount / 4m,
+                2,
+                MidpointRounding.AwayFromZero
+            );
+
+            // Calculate the final quarter separately to handle rounding.
+            decimal quarter1Discount = discountPerQuarter;
+            decimal quarter2Discount = discountPerQuarter;
+            decimal quarter3Discount = discountPerQuarter;
+
+            decimal quarter4Discount =
+                discount -
+                quarter1Discount -
+                quarter2Discount -
+                quarter3Discount;
+
+            // Mandatory fees are NOT divided into quarters.
+            InsertCharge(
+                connection, transaction, assessmentId,
+                "Mandatory Fees", "Mandatory",
+                mandatoryFees, 0, mandatoryFees
+            );
+
+            // QUARTER 1
+            InsertCharge(
+                connection, transaction, assessmentId,
+                "Quarter 1", "Tuition",
+                5000, quarter1Discount,
+                5000 - quarter1Discount
+            );
+
+            // QUARTER 2
+            InsertCharge(
+                connection, transaction, assessmentId,
+                "Quarter 2", "Tuition",
+                5000, quarter2Discount,
+                5000 - quarter2Discount
+            );
+
+            // QUARTER 3
+            InsertCharge(
+                connection, transaction, assessmentId,
+                "Quarter 3", "Tuition",
+                5000, quarter3Discount,
+                5000 - quarter3Discount
+            );
+
+            // QUARTER 4
+            InsertCharge(
+                connection, transaction, assessmentId,
+                "Quarter 4", "Tuition",
+                5000, quarter4Discount,
+                5000 - quarter4Discount
+            );
+        }
+
+        // INSERT ONE ASSESSMENT CHARGE
+        private void InsertCharge(
+            SqliteConnection connection,
+            SqliteTransaction transaction,
+            int assessmentId,
+            string chargeName,
+            string chargeType,
+            decimal originalAmount,
+            decimal discountAmount,
+            decimal finalAmount)
+        {
+            string sql = @"
+                INSERT INTO AssessmentCharges
+                (
+                    AssessmentId,
+                    ChargeName,
+                    ChargeType,
+                    OriginalAmount,
+                    DiscountAmount,
+                    FinalAmount
+                )
+                VALUES
+                (
+                    @AssessmentId,
+                    @ChargeName,
+                    @ChargeType,
+                    @OriginalAmount,
+                    @DiscountAmount,
+                    @FinalAmount
+                );";
+
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = sql;
+
+                command.Parameters.AddWithValue(
+                    "@AssessmentId", assessmentId);
+
+                command.Parameters.AddWithValue(
+                    "@ChargeName", chargeName);
+
+                command.Parameters.AddWithValue(
+                    "@ChargeType", chargeType);
+
+                command.Parameters.AddWithValue(
+                    "@OriginalAmount", originalAmount);
+
+                command.Parameters.AddWithValue(
+                    "@DiscountAmount", discountAmount);
+
+                command.Parameters.AddWithValue(
+                    "@FinalAmount", finalAmount);
+
+                command.ExecuteNonQuery();
+            }
+        }
+
+        // SAVE ASSESSMENT FOR AN EXISTING ENROLLMENT
         public void SaveAssessment(
             int studentId,
             string schoolYear,
@@ -82,42 +231,54 @@ namespace BusinessLogic.Repository
                 {
                     try
                     {
-                        // Find the student's enrollment for this school year
-                        string enrollmentSql = @"
-                    SELECT EnrollmentId
-                    FROM Enrollments
-                    WHERE StudentId = @StudentId
-                    AND SchoolYear = @SchoolYear
-                    LIMIT 1;";
-
                         int enrollmentId;
+                        string gradeLevel;
+
+                        string enrollmentSql = @"
+                            SELECT
+                                e.EnrollmentId,
+                                sec.GradeLevel
+                            FROM Enrollments e
+                            INNER JOIN Sections sec
+                                ON e.SectionId = sec.SectionId
+                            WHERE e.StudentId = @StudentId
+                              AND e.SchoolYear = @SchoolYear
+                            LIMIT 1;";
 
                         using (var command = connection.CreateCommand())
                         {
                             command.Transaction = transaction;
                             command.CommandText = enrollmentSql;
 
-                            command.Parameters.AddWithValue("@StudentId", studentId);
-                            command.Parameters.AddWithValue("@SchoolYear", schoolYear);
+                            command.Parameters.AddWithValue(
+                                "@StudentId", studentId);
 
-                            object result = command.ExecuteScalar();
+                            command.Parameters.AddWithValue(
+                                "@SchoolYear", schoolYear);
 
-                            if (result == null)
+                            using (var reader = command.ExecuteReader())
                             {
-                                throw new Exception(
-                                    "The student has no enrollment for this school year."
-                                );
-                            }
+                                if (!reader.Read())
+                                {
+                                    throw new Exception(
+                                        "The student has no enrollment for this school year."
+                                    );
+                                }
 
-                            enrollmentId = Convert.ToInt32(result);
+                                enrollmentId = reader.GetInt32(0);
+                                gradeLevel = reader.GetString(1);
+                            }
                         }
 
-                        // Save the assessment
                         string assessmentSql = @"
-                    INSERT INTO Assessments
-                    (EnrollmentId, TotalFees, Discount)
-                    VALUES
-                    (@EnrollmentId, @TotalFees, @Discount);";
+                            INSERT INTO Assessments
+                                (EnrollmentId, TotalFees, Discount)
+                            VALUES
+                                (@EnrollmentId, @TotalFees, @Discount);
+
+                            SELECT last_insert_rowid();";
+
+                        int assessmentId;
 
                         using (var command = connection.CreateCommand())
                         {
@@ -133,8 +294,18 @@ namespace BusinessLogic.Repository
                             command.Parameters.AddWithValue(
                                 "@Discount", discount);
 
-                            command.ExecuteNonQuery();
+                            assessmentId = Convert.ToInt32(
+                                command.ExecuteScalar());
                         }
+
+                        CreateAssessmentCharges(
+                            connection,
+                            transaction,
+                            assessmentId,
+                            gradeLevel,
+                            totalFees,
+                            discount
+                        );
 
                         transaction.Commit();
                     }
@@ -146,63 +317,118 @@ namespace BusinessLogic.Repository
                 }
             }
         }
+
+        // CREATE ENROLLMENT AND ASSESSMENT
         public void CreateEnrollmentAndAssessment(
-             int studentId,
-             int sectionId,
-             string schoolYear,
-             decimal totalFees,
-             decimal discount)
+            int studentId,
+            int sectionId,
+            string schoolYear,
+            decimal totalFees,
+            decimal discount)
         {
             using (var connection = _database.GetConnection())
             {
                 connection.Open();
 
-
                 using (var transaction = connection.BeginTransaction())
                 {
                     try
                     {
-                        // Create enrollment
                         int enrollmentId;
 
+                        // CREATE ENROLLMENT
                         string enrollmentSql = @"
-                    INSERT INTO Enrollments
-                    (StudentId, SectionId, SchoolYear)
-                    VALUES
-                    (@StudentId, @SectionId, @SchoolYear);
+                            INSERT INTO Enrollments
+                                (StudentId, SectionId, SchoolYear)
+                            VALUES
+                                (@StudentId, @SectionId, @SchoolYear);
 
-                    SELECT last_insert_rowid();";
+                            SELECT last_insert_rowid();";
 
                         using (var command = connection.CreateCommand())
                         {
                             command.Transaction = transaction;
                             command.CommandText = enrollmentSql;
 
-                            command.Parameters.AddWithValue("@StudentId", studentId);
-                            command.Parameters.AddWithValue("@SectionId", sectionId);
-                            command.Parameters.AddWithValue("@SchoolYear", schoolYear);
+                            command.Parameters.AddWithValue(
+                                "@StudentId", studentId);
 
-                            enrollmentId = Convert.ToInt32(command.ExecuteScalar());
+                            command.Parameters.AddWithValue(
+                                "@SectionId", sectionId);
+
+                            command.Parameters.AddWithValue(
+                                "@SchoolYear", schoolYear);
+
+                            enrollmentId = Convert.ToInt32(
+                                command.ExecuteScalar());
                         }
 
-                        // Create assessment
+                        // GET GRADE LEVEL
+                        string gradeSql = @"
+                            SELECT GradeLevel
+                            FROM Sections
+                            WHERE SectionId = @SectionId;";
+
+                        string gradeLevel;
+
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = transaction;
+                            command.CommandText = gradeSql;
+
+                            command.Parameters.AddWithValue(
+                                "@SectionId", sectionId);
+
+                            object result = command.ExecuteScalar();
+
+                            if (result == null)
+                            {
+                                throw new Exception(
+                                    "Selected section was not found."
+                                );
+                            }
+
+                            gradeLevel = result.ToString();
+                        }
+
+                        // CREATE ASSESSMENT
                         string assessmentSql = @"
-                    INSERT INTO Assessments
-                    (EnrollmentId, TotalFees, Discount)
-                    VALUES
-                    (@EnrollmentId, @TotalFees, @Discount);";
+                            INSERT INTO Assessments
+                                (EnrollmentId, TotalFees, Discount)
+                            VALUES
+                                (@EnrollmentId, @TotalFees, @Discount);
+
+                            SELECT last_insert_rowid();";
+
+                        int assessmentId;
 
                         using (var command = connection.CreateCommand())
                         {
                             command.Transaction = transaction;
                             command.CommandText = assessmentSql;
 
-                            command.Parameters.AddWithValue("@EnrollmentId", enrollmentId);
-                            command.Parameters.AddWithValue("@TotalFees", totalFees);
-                            command.Parameters.AddWithValue("@Discount", discount);
+                            command.Parameters.AddWithValue(
+                                "@EnrollmentId", enrollmentId);
 
-                            command.ExecuteNonQuery();
+                            command.Parameters.AddWithValue(
+                                "@TotalFees", totalFees);
+
+                            command.Parameters.AddWithValue(
+                                "@Discount", discount);
+
+                            assessmentId = Convert.ToInt32(
+                                command.ExecuteScalar());
                         }
+
+                        // CREATE MANDATORY FEES AND FOUR QUARTERS
+                        CreateAssessmentCharges(
+                            connection,
+                            transaction,
+                            assessmentId,
+                            gradeLevel,
+                            totalFees,
+                            discount
+                        );
 
                         transaction.Commit();
                     }
@@ -214,6 +440,8 @@ namespace BusinessLogic.Repository
                 }
             }
         }
+
+        // GET AVAILABLE SECTION ID
         public int GetAvailableSectionId(
             string gradeLevel,
             string schoolYear)
@@ -223,13 +451,13 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string sql = @"
-            SELECT SectionId
-            FROM Sections
-            WHERE GradeLevel = @GradeLevel
-              AND SchoolYear = @SchoolYear
-              AND IsActive = 1
-            ORDER BY SectionId
-            LIMIT 1;";
+                    SELECT SectionId
+                    FROM Sections
+                    WHERE GradeLevel = @GradeLevel
+                      AND SchoolYear = @SchoolYear
+                      AND IsActive = 1
+                    ORDER BY SectionId
+                    LIMIT 1;";
 
                 using (var command = connection.CreateCommand())
                 {
@@ -243,15 +471,14 @@ namespace BusinessLogic.Repository
 
                     object result = command.ExecuteScalar();
 
-                    if (result == null)
-                    {
-                        return 0;
-                    }
-
-                    return Convert.ToInt32(result);
+                    return result == null
+                        ? 0
+                        : Convert.ToInt32(result);
                 }
             }
         }
+
+        // CHECK EXISTING ENROLLMENT
         public bool HasEnrollment(int studentId, string schoolYear)
         {
             using (var connection = _database.GetConnection())
@@ -259,17 +486,20 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string sql = @"
-            SELECT COUNT(*)
-            FROM Enrollments
-            WHERE StudentId = @StudentId
-              AND SchoolYear = @SchoolYear;";
+                    SELECT COUNT(*)
+                    FROM Enrollments
+                    WHERE StudentId = @StudentId
+                      AND SchoolYear = @SchoolYear;";
 
                 using (var command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
 
-                    command.Parameters.AddWithValue("@StudentId", studentId);
-                    command.Parameters.AddWithValue("@SchoolYear", schoolYear);
+                    command.Parameters.AddWithValue(
+                        "@StudentId", studentId);
+
+                    command.Parameters.AddWithValue(
+                        "@SchoolYear", schoolYear);
 
                     long count = (long)command.ExecuteScalar();
 
@@ -277,6 +507,8 @@ namespace BusinessLogic.Repository
                 }
             }
         }
+
+        // GET ASSESSED STUDENTS
         public List<dynamic> GetAssessedStudents()
         {
             var students = new List<dynamic>();
@@ -286,50 +518,48 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string sql = @"
-            SELECT
-                s.StudentId,
-                s.LRN,
-                s.LastName,
-                s.FirstName,
-                s.MiddleName,
-                sec.GradeLevel,
-                sec.SectionName,
-                e.SchoolYear,
-                a.TotalFees,
-                a.Discount,
+                    SELECT
+                        s.StudentId,
+                        s.LRN,
+                        s.LastName,
+                        s.FirstName,
+                        s.MiddleName,
+                        sec.GradeLevel,
+                        sec.SectionName,
+                        e.SchoolYear,
+                        a.TotalFees,
+                        a.Discount,
+                        COALESCE(SUM(p.Amount), 0) AS TotalPaid,
+                        a.TotalFees - COALESCE(SUM(p.Amount), 0) AS Balance
 
-            COALESCE(SUM(p.Amount), 0) AS TotalPaid,
+                    FROM Assessments a
 
-                a.TotalFees - COALESCE(SUM(p.Amount), 0) AS Balance
+                    INNER JOIN Enrollments e
+                        ON a.EnrollmentId = e.EnrollmentId
 
-            FROM Assessments a
+                    INNER JOIN Students s
+                        ON e.StudentId = s.StudentId
 
-            INNER JOIN Enrollments e
-                 ON a.EnrollmentId = e.EnrollmentId
+                    INNER JOIN Sections sec
+                        ON e.SectionId = sec.SectionId
 
-            INNER JOIN Students s
-                ON e.StudentId = s.StudentId
+                    LEFT JOIN Payments p
+                        ON a.AssessmentId = p.AssessmentId
 
-            INNER JOIN Sections sec
-                ON e.SectionId = sec.SectionId
+                    GROUP BY
+                        a.AssessmentId,
+                        s.StudentId,
+                        s.LRN,
+                        s.LastName,
+                        s.FirstName,
+                        s.MiddleName,
+                        sec.GradeLevel,
+                        sec.SectionName,
+                        e.SchoolYear,
+                        a.TotalFees,
+                        a.Discount
 
-             LEFT JOIN Payments p
-                ON a.AssessmentId = p.AssessmentId
-
-            GROUP BY
-                a.AssessmentId,
-                s.StudentId,
-                s.LRN,
-                s.LastName,
-                s.FirstName,
-                s.MiddleName,
-                sec.GradeLevel,
-                 sec.SectionName,
-                e.SchoolYear,
-                a.TotalFees,
-                a.Discount
-
-            ORDER BY s.LastName, s.FirstName;";
+                    ORDER BY s.LastName, s.FirstName;";
 
                 using (var command = connection.CreateCommand())
                 {
@@ -339,27 +569,33 @@ namespace BusinessLogic.Repository
                     {
                         while (reader.Read())
                         {
+                            double totalPaid = reader.GetDouble(10);
+                            double balance = reader.GetDouble(11);
+
                             students.Add(new
                             {
                                 StudentId = reader.GetInt32(0),
                                 LRN = reader.GetString(1),
                                 LastName = reader.GetString(2),
                                 FirstName = reader.GetString(3),
-                                MiddleName = reader.IsDBNull(4) ? "" : reader.GetString(4),
+                                MiddleName = reader.IsDBNull(4)
+                                    ? ""
+                                    : reader.GetString(4),
+
                                 GradeLevel = reader.GetString(5),
                                 Section = reader.GetString(6),
                                 SchoolYear = reader.GetString(7),
+
                                 TotalFees = reader.GetDouble(8),
                                 Discount = reader.GetDouble(9),
 
-                                TotalPaid = reader.GetDouble(10),
-                                Balance = reader.GetDouble(11),
+                                TotalPaid = totalPaid,
+                                Balance = balance,
 
                                 PaymentStatus =
-                                     reader.GetDouble(11) <= 0 ? "Paid" :
-                                     reader.GetDouble(10) > 0 ? "Partial" :
+                                    balance <= 0 ? "Fully Paid" :
+                                    totalPaid > 0 ? "Partially Paid" :
                                     "Unpaid"
-
                             });
                         }
                     }
@@ -368,6 +604,8 @@ namespace BusinessLogic.Repository
 
             return students;
         }
+
+        // GET TOTAL ENROLLED STUDENTS
         public int GetTotalEnrolledStudents()
         {
             using (var connection = _database.GetConnection())
@@ -375,8 +613,8 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string sql = @"
-            SELECT COUNT(DISTINCT StudentId)
-            FROM Enrollments;";
+                    SELECT COUNT(DISTINCT StudentId)
+                    FROM Enrollments;";
 
                 using (var command = connection.CreateCommand())
                 {
@@ -385,8 +623,9 @@ namespace BusinessLogic.Repository
                     return Convert.ToInt32(command.ExecuteScalar());
                 }
             }
-
         }
+
+        // GET TOTAL ACTIVE SECTIONS
         public int GetTotalSections()
         {
             using (var connection = _database.GetConnection())
@@ -406,6 +645,8 @@ namespace BusinessLogic.Repository
                 }
             }
         }
+
+        // GET COLLECTIONS TODAY
         public decimal GetCollectionsToday()
         {
             using (var connection = _database.GetConnection())
@@ -413,9 +654,9 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string sql = @"
-            SELECT COALESCE(SUM(Amount), 0)
-            FROM Payments
-            WHERE DATE(PaymentDate) = DATE('now', 'localtime');";
+                    SELECT COALESCE(SUM(Amount), 0)
+                    FROM Payments
+                    WHERE DATE(PaymentDate) = DATE('now', 'localtime');";
 
                 using (var command = connection.CreateCommand())
                 {
@@ -425,6 +666,8 @@ namespace BusinessLogic.Repository
                 }
             }
         }
+
+        // GET OUTSTANDING BALANCE
         public decimal GetOutstandingBalance()
         {
             using (var connection = _database.GetConnection())
@@ -432,17 +675,17 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string sql = @"
-            SELECT COALESCE(SUM(
-                a.TotalFees - COALESCE(
-                    (
-                        SELECT SUM(p.Amount)
-                        FROM Payments p
-                        WHERE p.AssessmentId = a.AssessmentId
-                    ),
-                    0
-                )
-            ), 0)
-            FROM Assessments a;";
+                    SELECT COALESCE(SUM(
+                        a.TotalFees - COALESCE(
+                            (
+                                SELECT SUM(p.Amount)
+                                FROM Payments p
+                                WHERE p.AssessmentId = a.AssessmentId
+                            ),
+                            0
+                        )
+                    ), 0)
+                    FROM Assessments a;";
 
                 using (var command = connection.CreateCommand())
                 {
@@ -452,6 +695,8 @@ namespace BusinessLogic.Repository
                 }
             }
         }
+
+        // GET STUDENT ACCOUNT
         public StudentAccount GetStudentAccount(int studentId)
         {
             using (var connection = _database.GetConnection())
@@ -459,55 +704,54 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string sql = @"
-            SELECT
-                s.StudentId,
+                    SELECT
+                        s.StudentId,
 
-               CASE
-                WHEN a.AssessmentId IS NULL
-                THEN 'Not Enrolled'
+                        CASE
+                            WHEN a.AssessmentId IS NULL
+                                THEN 'Not Enrolled'
 
-                WHEN COALESCE(a.TotalFees, 0) - COALESCE(SUM(p.Amount), 0) <= 0
-                THEN 'Fully Paid'
+                            WHEN a.TotalFees - COALESCE(SUM(p.Amount), 0) <= 0
+                                THEN 'Fully Paid'
 
-                WHEN COALESCE(SUM(p.Amount), 0) > 0
-                THEN 'Partially Paid'
+                            WHEN COALESCE(SUM(p.Amount), 0) > 0
+                                THEN 'Partially Paid'
 
-                ELSE 'Unpaid'
-              END AS EnrollmentStatus,
-                COALESCE(a.TotalFees, 0) AS TotalAssessment,
+                            ELSE 'Unpaid'
+                        END AS EnrollmentStatus,
 
-                COALESCE(SUM(p.Amount), 0) AS TotalPaid,
+                        COALESCE(a.TotalFees, 0) AS TotalAssessment,
+                        COALESCE(SUM(p.Amount), 0) AS TotalPaid,
 
-                COALESCE(
-                    a.TotalFees - COALESCE(SUM(p.Amount), 0),
-                    0
-                ) AS CurrentBalance
+                        COALESCE(
+                            a.TotalFees - COALESCE(SUM(p.Amount), 0),
+                            0
+                        ) AS CurrentBalance
 
-            FROM Students s
+                    FROM Students s
 
-            LEFT JOIN Enrollments e
-                ON s.StudentId = e.StudentId
+                    LEFT JOIN Enrollments e
+                        ON s.StudentId = e.StudentId
 
-            LEFT JOIN Assessments a
-                ON e.EnrollmentId = a.EnrollmentId
+                    LEFT JOIN Assessments a
+                        ON e.EnrollmentId = a.EnrollmentId
 
-            LEFT JOIN Payments p
-                ON a.AssessmentId = p.AssessmentId
+                    LEFT JOIN Payments p
+                        ON a.AssessmentId = p.AssessmentId
 
-            WHERE s.StudentId = @StudentId
+                    WHERE s.StudentId = @StudentId
 
-            GROUP BY
-                s.StudentId,
-                e.EnrollmentId,
-                a.TotalFees;";
+                    GROUP BY
+                        s.StudentId,
+                        a.AssessmentId,
+                        a.TotalFees;";
 
                 using (var command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+
                     command.Parameters.AddWithValue(
-                        "@StudentId",
-                        studentId
-                    );
+                        "@StudentId", studentId);
 
                     using (var reader = command.ExecuteReader())
                     {
@@ -516,26 +760,19 @@ namespace BusinessLogic.Repository
                             return new StudentAccount
                             {
                                 StudentId = Convert.ToInt32(
-                                    reader["StudentId"]
-                                ),
+                                    reader["StudentId"]),
 
                                 EnrollmentStatus =
                                     reader["EnrollmentStatus"].ToString(),
 
-                                TotalAssessment =
-                                    Convert.ToDecimal(
-                                        reader["TotalAssessment"]
-                                    ),
+                                TotalAssessment = Convert.ToDecimal(
+                                    reader["TotalAssessment"]),
 
-                                TotalPaid =
-                                    Convert.ToDecimal(
-                                        reader["TotalPaid"]
-                                    ),
+                                TotalPaid = Convert.ToDecimal(
+                                    reader["TotalPaid"]),
 
-                                CurrentBalance =
-                                    Convert.ToDecimal(
-                                        reader["CurrentBalance"]
-                                    )
+                                CurrentBalance = Convert.ToDecimal(
+                                    reader["CurrentBalance"])
                             };
                         }
                     }

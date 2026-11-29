@@ -50,7 +50,7 @@
             this.cbGradeLevel = new System.Windows.Forms.ComboBox();
             this.btnAdd = new System.Windows.Forms.Button();
             this.btnUpdate = new System.Windows.Forms.Button();
-            this.btnDeactivate = new System.Windows.Forms.Button();
+            this.btnDelete = new System.Windows.Forms.Button();
             this.btnClear = new System.Windows.Forms.Button();
             this.dgvSections = new System.Windows.Forms.DataGridView();
             this.nudCapacity = new System.Windows.Forms.NumericUpDown();
@@ -295,23 +295,23 @@
             this.btnUpdate.UseVisualStyleBackColor = false;
             this.btnUpdate.Click += new System.EventHandler(this.btnUpdate_Click);
             // 
-            // btnDeactivate
+            // btnDelete
             // 
-            this.btnDeactivate.BackColor = System.Drawing.Color.Red;
-            this.btnDeactivate.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnDeactivate.Location = new System.Drawing.Point(601, 224);
-            this.btnDeactivate.Name = "btnDeactivate";
-            this.btnDeactivate.Size = new System.Drawing.Size(141, 43);
-            this.btnDeactivate.TabIndex = 37;
-            this.btnDeactivate.Text = "Deactivate";
-            this.btnDeactivate.UseVisualStyleBackColor = false;
-            this.btnDeactivate.Click += new System.EventHandler(this.btnDelete_Click);
+            this.btnDelete.BackColor = System.Drawing.Color.Red;
+            this.btnDelete.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnDelete.Location = new System.Drawing.Point(1127, 153);
+            this.btnDelete.Name = "btnDelete";
+            this.btnDelete.Size = new System.Drawing.Size(141, 43);
+            this.btnDelete.TabIndex = 37;
+            this.btnDelete.Text = "--";
+            this.btnDelete.UseVisualStyleBackColor = false;
+            this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
             // 
             // btnClear
             // 
             this.btnClear.BackColor = System.Drawing.Color.Gray;
             this.btnClear.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnClear.Location = new System.Drawing.Point(748, 224);
+            this.btnClear.Location = new System.Drawing.Point(609, 224);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(120, 43);
             this.btnClear.TabIndex = 38;
@@ -355,7 +355,7 @@
             this.Controls.Add(this.nudCapacity);
             this.Controls.Add(this.dgvSections);
             this.Controls.Add(this.btnClear);
-            this.Controls.Add(this.btnDeactivate);
+            this.Controls.Add(this.btnDelete);
             this.Controls.Add(this.btnUpdate);
             this.Controls.Add(this.btnAdd);
             this.Controls.Add(this.cbGradeLevel);
@@ -405,7 +405,7 @@
         private System.Windows.Forms.ComboBox cbGradeLevel;
         private System.Windows.Forms.Button btnAdd;
         private System.Windows.Forms.Button btnUpdate;
-        private System.Windows.Forms.Button btnDeactivate;
+        private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.DataGridView dgvSections;
         private System.Windows.Forms.NumericUpDown nudCapacity;
