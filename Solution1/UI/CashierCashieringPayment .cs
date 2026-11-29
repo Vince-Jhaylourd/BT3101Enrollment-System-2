@@ -1,43 +1,38 @@
-﻿using BusinessLogic.Repository;
+﻿
+using BusinessLogic.Repository;
 using Model;
 using System;
-using System.Drawing.Printing;
-using System.Windows.Forms;
 using System.Drawing;
 using System.Drawing.Printing;
+using System.Windows.Forms;
 
 namespace UI
 {
     public partial class CashierCashieringPayment : Form
     {
-        // Add the StudentRepository instance
         private readonly StudentRepository _studentRepository =
-    new StudentRepository();
+            new StudentRepository();
 
-        // Add the AssessmentRepository instance
         private readonly AssessmentRepository _assessmentRepository =
             new AssessmentRepository();
 
-        // Add the PaymentRepository instance
         private readonly PaymentRepository _paymentRepository =
-    new PaymentRepository();
+            new PaymentRepository();
 
         private int selectedStudentId = 0;
         private int currentPaymentId = 0;
         private PaymentReceipt receiptData = null;
-
-
 
         public CashierCashieringPayment()
         {
             InitializeComponent();
             LoadStudents();
         }
+
         private void LoadStudents()
         {
             dgvStudents.DataSource = _studentRepository.GetAll();
         }
-
 
         private void btnHome_Click(object sender, EventArgs e)
         {
@@ -62,9 +57,11 @@ namespace UI
 
         private void btnLogout_Click(object sender, EventArgs e)
         {
-
-            if (MessageBox.Show("Are you sure you want to log out?", "Log out",
-       MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageBox.Show(
+                "Are you sure you want to log out?",
+                "Log out",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 Application.Restart();
             }
@@ -76,9 +73,17 @@ namespace UI
 
             dgvStudents.DataSource =
                 _studentRepository.Search(searchText);
+
+            selectedStudentId = 0;
+            lblStudentValue.Text = "";
+            lblTotalAssessmentValue.Text = "₱0.00";
+            lblTotalPaidValue.Text = "₱0.00";
+            lblRemainingBalanceValue.Text = "₱0.00";
         }
 
-        private void dgvStudents_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvStudents_CellClick(
+            object sender,
+            DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
                 return;
@@ -98,25 +103,11 @@ namespace UI
             lblStudentValue.Text =
                 lastName + ", " + firstName;
 
-            StudentAccount account =
-                _assessmentRepository.GetStudentAccount(selectedStudentId);
-
-            if (account != null)
-            {
-                lblTotalAssessmentValue.Text =
-                    "₱" + account.TotalAssessment.ToString("N2");
-
-                lblTotalPaidValue.Text =
-                    "₱" + account.TotalPaid.ToString("N2");
-
-                lblRemainingBalanceValue.Text =
-                    "₱" + account.CurrentBalance.ToString("N2");
-            }
+            RefreshStudentAccount();
         }
 
         private void btnRecordPayment_Click(object sender, EventArgs e)
         {
-
             if (selectedStudentId == 0)
             {
                 MessageBox.Show("Please select a student first.");
@@ -125,16 +116,21 @@ namespace UI
 
             decimal amount;
 
-            if (!decimal.TryParse(txtPaymentAmount.Text, out amount)
+            if (!decimal.TryParse(txtPaymentAmount.Text.Trim(), out amount)
                 || amount <= 0)
             {
-                MessageBox.Show("Please enter a valid payment amount.");
+                MessageBox.Show(
+                    "Please enter a valid payment amount.",
+                    "Invalid Amount",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
                 return;
             }
 
             if (cmbPaymentScheme.SelectedIndex == -1)
             {
-                MessageBox.Show("Please select a payment scheme.");
+                MessageBox.Show("Please select a payment method.");
                 return;
             }
 
@@ -147,10 +143,47 @@ namespace UI
                 return;
             }
 
-            if (amount > account.CurrentBalance)
+            decimal remainingBalance =
+                Math.Round(account.CurrentBalance, 2);
+
+            amount = Math.Round(amount, 2);
+
+            if (remainingBalance <= 0)
             {
                 MessageBox.Show(
-                    "Payment amount cannot be greater than the remaining balance."
+                    "This student has already fully paid the assessment.",
+                    "Fully Paid",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+                return;
+            }
+
+            if (amount > remainingBalance)
+            {
+                MessageBox.Show(
+                    "Payment cannot exceed the remaining balance of ₱" +
+                    remainingBalance.ToString("N2") + ".",
+                    "Invalid Payment",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
+            // MINIMUM PAYMENT VALIDATION
+            // A payment below ₱1,000 is allowed only when
+            // it settles the exact remaining balance.
+
+            if (amount < 1000m && amount != remainingBalance)
+            {
+                MessageBox.Show(
+                    "The minimum payment is ₱1,000.00.\n\n" +
+                    "A payment below ₱1,000.00 is allowed only " +
+                    "if it is the exact remaining balance.",
+                    "Minimum Payment Required",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
                 );
                 return;
             }
@@ -167,7 +200,12 @@ namespace UI
             }
 
             DialogResult confirmResult = MessageBox.Show(
-                "Are you sure you want to record this payment?",
+                "Student: " + lblStudentValue.Text +
+                "\nPayment Amount: ₱" + amount.ToString("N2") +
+                "\nRemaining Balance: ₱" +
+                remainingBalance.ToString("N2") +
+                "\nPayment Method: " + cmbPaymentScheme.Text +
+                "\n\nAre you sure you want to record this payment?",
                 "Confirm Payment",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question
@@ -178,7 +216,6 @@ namespace UI
 
             try
             {
-                // Save payment and retrieve its ID
                 currentPaymentId = _paymentRepository.RecordPayment(
                     assessmentId,
                     amount,
@@ -193,17 +230,14 @@ namespace UI
                     MessageBoxIcon.Information
                 );
 
-                // Refresh account information
                 RefreshStudentAccount();
 
-                // Clear payment fields
                 txtPaymentAmount.Clear();
                 txtReferenceNotes.Clear();
                 cmbPaymentScheme.SelectedIndex = -1;
 
-                // Ask whether to open the official receipt
                 DialogResult receiptResult = MessageBox.Show(
-                    "Payment recorded. Open the official receipt now?",
+                    "Payment recorded. Would you like to open the official receipt?",
                     "Official Receipt",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question
@@ -221,20 +255,24 @@ namespace UI
                     }
                     else
                     {
-                        MessageBox.Show("Unable to retrieve payment receipt.");
+                        MessageBox.Show(
+                            "Unable to retrieve payment receipt."
+                        );
                     }
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "An error occurred while recording payment:\n" + ex.Message,
+                    "An error occurred while recording payment:\n\n" +
+                    ex.Message,
                     "Payment Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error
                 );
             }
         }
+
         private void RefreshStudentAccount()
         {
             if (selectedStudentId == 0)
@@ -255,7 +293,8 @@ namespace UI
                     "₱" + account.CurrentBalance.ToString("N2");
             }
         }
-        //CENTER TEXT FUNCTION
+
+        // CENTER TEXT FUNCTION
         private string CenterText(string text, int width)
         {
             if (text.Length >= width)
@@ -266,8 +305,10 @@ namespace UI
             return new string(' ', spaces) + text;
         }
 
-
-        private void printDocument1_PrintPage(object sender, PrintPageEventArgs e)
+        // PRINT OFFICIAL RECEIPT
+        private void printDocument1_PrintPage(
+            object sender,
+            PrintPageEventArgs e)
         {
             if (receiptData == null)
             {
@@ -280,7 +321,8 @@ namespace UI
                 float x = e.MarginBounds.Left;
                 float y = e.MarginBounds.Top;
 
-                float lineHeight = receiptFont.GetHeight(e.Graphics) + 5;
+                float lineHeight =
+                    receiptFont.GetHeight(e.Graphics) + 5;
 
                 string separator = new string('=', 46);
 
@@ -290,34 +332,35 @@ namespace UI
 
                 string[] receiptLines =
                 {
-            separator,
-            CenterText("OFFICIAL RECEIPT", 46),
-            CenterText("Enrollment System - Cashier", 46),
-            separator,
-            "",
-            "Receipt No.: " + receiptNumber,
-            "Date: " + receiptData.PaymentDate,
-            "Student ID: " + receiptData.StudentId,
-            "Student Name: " + receiptData.StudentName,
-            "",
-            separator,
-            "Previous Balance:    " +
-                receiptData.PreviousBalance.ToString("N2"),
-            "Amount Paid:         " +
-                receiptData.Amount.ToString("N2"),
-            "Payment Scheme:      " + receiptData.PaymentMethod,
-            "Remaining Balance:   " +
-                receiptData.RemainingBalance.ToString("N2"),
-            separator,
-            "Reference Notes:",
-            string.IsNullOrWhiteSpace(receiptData.ReferenceNumber)
-                ? "N/A"
-                : receiptData.ReferenceNumber,
-            "",
-            separator,
-            CenterText("Thank you!", 46),
-            separator
-        };
+                    separator,
+                    CenterText("OFFICIAL RECEIPT", 46),
+                    CenterText("Enrollment System - Cashier", 46),
+                    separator,
+                    "",
+                    "Receipt No.: " + receiptNumber,
+                    "Date: " + receiptData.PaymentDate,
+                    "Student ID: " + receiptData.StudentId,
+                    "Student Name: " + receiptData.StudentName,
+                    "",
+                    separator,
+                    "Previous Balance:    " +
+                        receiptData.PreviousBalance.ToString("N2"),
+                    "Amount Paid:         " +
+                        receiptData.Amount.ToString("N2"),
+                    "Payment Method:      " +
+                        receiptData.PaymentMethod,
+                    "Remaining Balance:   " +
+                        receiptData.RemainingBalance.ToString("N2"),
+                    separator,
+                    "Reference Notes:",
+                    string.IsNullOrWhiteSpace(receiptData.ReferenceNumber)
+                        ? "N/A"
+                        : receiptData.ReferenceNumber,
+                    "",
+                    separator,
+                    CenterText("Thank you!", 46),
+                    separator
+                };
 
                 foreach (string line in receiptLines)
                 {
@@ -335,6 +378,6 @@ namespace UI
 
             e.HasMorePages = false;
         }
-    
+
     }
 }
