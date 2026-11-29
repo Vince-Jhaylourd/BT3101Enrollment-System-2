@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -16,8 +17,10 @@ namespace UI
     {
         private readonly StudentRepository _studentRepository;
         private readonly AssessmentRepository _assessmentRepository;
-        private readonly SectionRepository _sectionRepository;  
+        private readonly SectionRepository _sectionRepository;
+
         private int selectedStudentId = 0;
+
         public StudentAssessment()
         {
             InitializeComponent();
@@ -28,6 +31,7 @@ namespace UI
 
             LoadStudents();
         }
+
         private void LoadStudents()
         {
             try
@@ -42,30 +46,21 @@ namespace UI
                 dgvListofStudents.AutoSizeColumnsMode =
                     DataGridViewAutoSizeColumnsMode.Fill;
 
-
                 dgvListofStudents1.AutoGenerateColumns = true;
-                dgvListofStudents1.DataSource = _assessmentRepository.GetAssessedStudents();
-                // Format currency columns
+                dgvListofStudents1.DataSource =
+                    _assessmentRepository.GetAssessedStudents();
+
                 if (dgvListofStudents1.Columns["TotalFees"] != null)
-                {
                     dgvListofStudents1.Columns["TotalFees"].DefaultCellStyle.Format = "₱#,##0.00";
-                }
 
                 if (dgvListofStudents1.Columns["Discount"] != null)
-                {
                     dgvListofStudents1.Columns["Discount"].DefaultCellStyle.Format = "₱#,##0.00";
-                }
 
                 if (dgvListofStudents1.Columns["TotalPaid"] != null)
-                {
                     dgvListofStudents1.Columns["TotalPaid"].DefaultCellStyle.Format = "₱#,##0.00";
-                }
 
                 if (dgvListofStudents1.Columns["Balance"] != null)
-                {
                     dgvListofStudents1.Columns["Balance"].DefaultCellStyle.Format = "₱#,##0.00";
-                }
-
 
                 dgvListofStudents1.ReadOnly = true;
                 dgvListofStudents1.AllowUserToAddRows = false;
@@ -80,29 +75,39 @@ namespace UI
             }
         }
 
+        // LOAD ALL SECTIONS, INCLUDING FULL SECTIONS
         private void LoadAvailableSections()
         {
-            string gradeLevel = cbGradelevel.Text.Trim();
-            string schoolYear = txtSchoolYear.Text.Trim();
+            try
+            {
+                string gradeLevel = cbGradelevel.Text.Trim();
+                string schoolYear = txtSchoolYear.Text.Trim();
 
-            var sections = _sectionRepository.GetAvailableSections(
-                gradeLevel,
-                schoolYear
-            );
+                cbSection.DataSource = null;
 
-            MessageBox.Show(
-                "Grade Level: " + gradeLevel +
-                "\nSchool Year: " + schoolYear +
-                "\nSections found: " + sections.Count
-            );
+                if (string.IsNullOrWhiteSpace(gradeLevel) ||
+                    string.IsNullOrWhiteSpace(schoolYear))
+                {
+                    return;
+                }
 
-            cbSection.DataSource = null;
-            cbSection.DisplayMember = "SectionName";
-            cbSection.ValueMember = "SectionId";
-            cbSection.DataSource = sections;
+                var sections = _sectionRepository.GetSectionsWithCapacity(
+                    gradeLevel,
+                    schoolYear
+                );
+
+                cbSection.DisplayMember = "DisplayText";
+                cbSection.ValueMember = "SectionId";
+                cbSection.DataSource = sections;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to load sections: " + ex.Message
+                );
+            }
         }
 
-        
         private void SearchStudents()
         {
             string searchText = txtSearchStudent.Text.Trim().ToLower();
@@ -118,11 +123,14 @@ namespace UI
 
             dgvListofStudents.DataSource = filteredStudents;
         }
+
         private void CalculateAssessment(object sender, EventArgs e)
         {
             string gradeLevel = cbGradelevel.Text.Trim();
 
-            decimal tuition = _assessmentRepository.GetTuitionFee(gradeLevel);
+            decimal tuition =
+                _assessmentRepository.GetTuitionFee(gradeLevel);
+
             decimal mandatoryFees =
                 _assessmentRepository.GetMandatorySchoolFees(gradeLevel);
 
@@ -133,11 +141,18 @@ namespace UI
             decimal discountPercent = 0;
             decimal.TryParse(discountText, out discountPercent);
 
-            decimal discount = _assessmentRepository.CalculateDiscount(
-                tuition, discountPercent);
+            decimal discount =
+                _assessmentRepository.CalculateDiscount(
+                    tuition,
+                    discountPercent
+                );
 
-            decimal total = _assessmentRepository.CalculateTotalAssessment(
-                tuition, mandatoryFees, discount);
+            decimal total =
+                _assessmentRepository.CalculateTotalAssessment(
+                    tuition,
+                    mandatoryFees,
+                    discount
+                );
 
             lblTuition.Text = "₱" + tuition.ToString("N2");
             lblMandatorySchoolFees.Text = "₱" + mandatoryFees.ToString("N2");
@@ -145,10 +160,8 @@ namespace UI
             lblTotalAssessment.Text = "₱" + total.ToString("N2");
         }
 
-
         private void btnHome_Click(object sender, EventArgs e)
         {
-
             RegistrarLandingPage HomeForm = new RegistrarLandingPage();
             HomeForm.Show();
             this.Hide();
@@ -156,49 +169,67 @@ namespace UI
 
         private void btnStudentMaintenance_Click(object sender, EventArgs e)
         {
-            StudentMaintenance StudentMaintenanceForm = new StudentMaintenance();
+            StudentMaintenance StudentMaintenanceForm =
+                new StudentMaintenance();
+
             StudentMaintenanceForm.Show();
             this.Hide();
         }
 
         private void btnStudentAssesssment_Click(object sender, EventArgs e)
         {
-            StudentAssessment StudentAssessmentForm = new StudentAssessment();
+            StudentAssessment StudentAssessmentForm =
+                new StudentAssessment();
+
             StudentAssessmentForm.Show();
             this.Hide();
         }
 
         private void btnSearchStudentAccount_Click(object sender, EventArgs e)
         {
-            SearchStudentAccountREG SeacrhStudentAccount = new SearchStudentAccountREG();
-            SeacrhStudentAccount.Show();
+            SearchStudentAccountREG SearchStudentAccount =
+                new SearchStudentAccountREG();
+
+            SearchStudentAccount.Show();
             this.Hide();
         }
 
         private void btnStudentInformationReport_Click(object sender, EventArgs e)
         {
-            StudentInformationReport studentInformationReportForm = new StudentInformationReport();
+            StudentInformationReport studentInformationReportForm =
+                new StudentInformationReport();
+
             studentInformationReportForm.Show();
             this.Hide();
         }
 
         private void buttonLogOut_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to log out?", "Log out",
-       MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageBox.Show(
+                "Are you sure you want to log out?",
+                "Log out",
+                MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 Application.Restart();
             }
         }
 
-        private void cbDiscountSchoolarship_SelectedIndexChanged(object sender, EventArgs e)
+        private void cbDiscountSchoolarship_SelectedIndexChanged(
+            object sender, EventArgs e)
         {
             CalculateAssessment(sender, e);
         }
 
-        private void cbGradelevel_SelectedIndexChanged(object sender, EventArgs e)
+        private void cbGradelevel_SelectedIndexChanged(
+            object sender, EventArgs e)
         {
             CalculateAssessment(sender, e);
+            LoadAvailableSections();
+        }
+
+        // REFRESH SECTIONS WHEN SCHOOL YEAR CHANGES
+        private void txtSchoolYear_TextChanged(object sender, EventArgs e)
+        {
             LoadAvailableSections();
         }
 
@@ -206,14 +237,14 @@ namespace UI
         {
             try
             {
-                // Check if a student was selected
+                // CHECK SELECTED STUDENT
                 if (selectedStudentId == 0)
                 {
                     MessageBox.Show("Please select a student first.");
                     return;
                 }
 
-                // Get Grade Level and School Year
+                // CHECK GRADE LEVEL AND SCHOOL YEAR
                 string gradeLevel = cbGradelevel.Text.Trim();
                 string schoolYear = txtSchoolYear.Text.Trim();
 
@@ -228,7 +259,52 @@ namespace UI
                     MessageBox.Show("Please enter a School Year.");
                     return;
                 }
-                if (_assessmentRepository.HasEnrollment(selectedStudentId, schoolYear))
+
+                // CHECK STUDENT REQUIREMENTS FROM DATABASE
+                var selectedStudent = _studentRepository.GetAll()
+                    .FirstOrDefault(s => s.StudentId == selectedStudentId);
+
+                if (selectedStudent == null)
+                {
+                    MessageBox.Show("Student record not found.");
+                    return;
+                }
+
+                List<string> missingRequirements = new List<string>();
+
+                if (!selectedStudent.HasGoodMoral)
+                {
+                    missingRequirements.Add("Good Moral Certificate");
+                }
+
+                if (!selectedStudent.HasBirthCertificate)
+                {
+                    missingRequirements.Add("Birth Certificate");
+                }
+
+                if (!selectedStudent.HasForm138)
+                {
+                    missingRequirements.Add("Form 138");
+                }
+
+                if (missingRequirements.Count > 0)
+                {
+                    MessageBox.Show(
+                        "Enrollment cannot continue because the following requirements are missing:\n\n" +
+                        string.Join("\n", missingRequirements.Select(
+                            item => "• " + item)) +
+                        "\n\nPlease complete the requirements in Student Maintenance.",
+                        "Incomplete Requirements",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    return;
+                }
+
+                // CHECK EXISTING ENROLLMENT
+                if (_assessmentRepository.HasEnrollment(
+                    selectedStudentId, schoolYear))
                 {
                     MessageBox.Show(
                         "This student is already enrolled and assessed for this school year."
@@ -236,15 +312,13 @@ namespace UI
                     return;
                 }
 
-
-                // Calculate fees
+                // CALCULATE FEES
                 decimal tuition =
                     _assessmentRepository.GetTuitionFee(gradeLevel);
 
                 decimal mandatoryFees =
                     _assessmentRepository.GetMandatorySchoolFees(gradeLevel);
 
-                // Get discount percentage
                 string discountText = cbDiscountSchoolarship.Text
                     .Replace("%", "")
                     .Trim();
@@ -265,24 +339,37 @@ namespace UI
                         discount
                     );
 
-                // Find a section automatically
-                if (cbSection.SelectedValue == null)
+                // CHECK SELECTED SECTION
+                if (cbSection.SelectedItem == null)
                 {
                     MessageBox.Show("Please select a Section.");
                     return;
                 }
 
-                int sectionId = Convert.ToInt32(cbSection.SelectedValue);
+                Section selectedSection =
+                    cbSection.SelectedItem as Section;
 
-                if (sectionId == 0)
+                if (selectedSection == null)
+                {
+                    MessageBox.Show("Invalid section selection.");
+                    return;
+                }
+
+                // PREVENT ENROLLMENT IN A FULL SECTION
+                if (selectedSection.IsFull)
                 {
                     MessageBox.Show(
-                        "No available section was found for this Grade Level and School Year."
+                        "This section is already FULL. Please select another section.",
+                        "Section Full",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
                     );
                     return;
                 }
 
-                // Save Enrollment + Assessment
+                int sectionId = selectedSection.SectionId;
+
+                // SAVE ENROLLMENT AND ASSESSMENT
                 _assessmentRepository.CreateEnrollmentAndAssessment(
                     selectedStudentId,
                     sectionId,
@@ -291,7 +378,7 @@ namespace UI
                     discount
                 );
 
-                // Update labels
+                // UPDATE ASSESSMENT LABELS
                 lblTuition.Text = "₱" + tuition.ToString("N2");
                 lblMandatorySchoolFees.Text =
                     "₱" + mandatoryFees.ToString("N2");
@@ -299,11 +386,15 @@ namespace UI
                 lblTotalAssessment.Text = "₱" + total.ToString("N2");
 
                 MessageBox.Show(
-                    "Assessment saved successfully!"
+                    "Assessment and enrollment saved successfully!",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
                 );
 
-                // Refresh the student lists
+                // REFRESH STUDENT AND SECTION LISTS
                 LoadStudents();
+                LoadAvailableSections();
             }
             catch (Exception ex)
             {
@@ -313,23 +404,30 @@ namespace UI
             }
         }
 
-        private void dgvListofStudents_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvListofStudents_CellClick(
+            object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
             {
-                selectedStudentId = Convert.ToInt32(dgvListofStudents.Rows[e.RowIndex].Cells["StudentId"].Value);
-            }
+                selectedStudentId = Convert.ToInt32(
+                    dgvListofStudents.Rows[e.RowIndex]
+                    .Cells["StudentId"].Value
+                );
 
-            MessageBox.Show("Student selected successfully.");
+                MessageBox.Show("Student selected successfully.");
+            }
         }
 
-        private void dgvListofStudents1_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvListofStudents1_CellClick(
+            object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
             {
-                selectedStudentId = Convert.ToInt32(dgvListofStudents.Rows[e.RowIndex].Cells["StudentId"].Value);
+                selectedStudentId = Convert.ToInt32(
+                    dgvListofStudents1.Rows[e.RowIndex]
+                    .Cells["StudentId"].Value
+                );
             }
-            MessageBox.Show("Student selected successfully.");
         }
 
         private void btnFindStudent_Click(object sender, EventArgs e)
@@ -337,5 +435,4 @@ namespace UI
             SearchStudents();
         }
     }
-    
 }
