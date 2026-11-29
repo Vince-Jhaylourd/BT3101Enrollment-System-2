@@ -56,16 +56,20 @@ namespace BusinessLogic
                 CREATE TABLE IF NOT EXISTS Students
                 (
                     StudentId INTEGER PRIMARY KEY AUTOINCREMENT,
+
                     LRN TEXT NOT NULL
                         CHECK (
                             length(LRN) = 12
                             AND LRN NOT GLOB '*[^0-9]*'
                         ),
+
                     LastName TEXT NOT NULL,
                     FirstName TEXT NOT NULL,
                     MiddleName TEXT NULL,
+
                     Gender TEXT NOT NULL
                         CHECK (Gender IN ('Male', 'Female')),
+
                     DateOfBirth TEXT NOT NULL,
                     ContactNo TEXT NOT NULL,
                     GuardianName TEXT NOT NULL,
@@ -73,6 +77,12 @@ namespace BusinessLogic
                     GuardianContact TEXT NOT NULL,
                     Address TEXT NULL,
 
+                    -- STUDENT TYPE INFORMATION
+                    StudentType TEXT NOT NULL DEFAULT 'New Student',
+                    PreviousSchool TEXT NULL,
+                    PreviousSchoolYear TEXT NULL,
+
+                    -- DOCUMENT REQUIREMENTS
                     HasBirthCertificate INTEGER NOT NULL DEFAULT 0,
                     HasGoodMoral INTEGER NOT NULL DEFAULT 0,
                     HasForm138 INTEGER NOT NULL DEFAULT 0,
@@ -192,7 +202,6 @@ namespace BusinessLogic
                     command.ExecuteNonQuery();
                 }
 
-
                 // CHECK SECTIONS CAPACITY COLUMN
                 EnsureColumnExists(
                     connection,
@@ -201,7 +210,6 @@ namespace BusinessLogic
                     "INTEGER NOT NULL DEFAULT 40"
                 );
 
-
                 // CHECK STUDENTS RELATIONSHIP COLUMN
                 EnsureColumnExists(
                     connection,
@@ -209,7 +217,6 @@ namespace BusinessLogic
                     "Relationship",
                     "TEXT NOT NULL DEFAULT ''"
                 );
-
 
                 // CHECK STUDENT DOCUMENT COLUMNS
                 EnsureColumnExists(
@@ -231,6 +238,28 @@ namespace BusinessLogic
                     "Students",
                     "HasForm138",
                     "INTEGER NOT NULL DEFAULT 0"
+                );
+
+                // CHECK STUDENT TYPE COLUMNS
+                EnsureColumnExists(
+                    connection,
+                    "Students",
+                    "StudentType",
+                    "TEXT NOT NULL DEFAULT 'New Student'"
+                );
+
+                EnsureColumnExists(
+                    connection,
+                    "Students",
+                    "PreviousSchool",
+                    "TEXT NULL"
+                );
+
+                EnsureColumnExists(
+                    connection,
+                    "Students",
+                    "PreviousSchoolYear",
+                    "TEXT NULL"
                 );
             }
         }

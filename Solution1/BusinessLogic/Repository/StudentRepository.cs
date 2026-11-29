@@ -21,6 +21,7 @@ namespace BusinessLogic.Repository
         private const string SelectColumns =
             "StudentId, LRN, LastName, FirstName, MiddleName, Gender, DateOfBirth, " +
             "ContactNo, GuardianName, Relationship, GuardianContact, Address, " +
+            "StudentType, PreviousSchool, PreviousSchoolYear, " +
             "HasBirthCertificate, HasGoodMoral, HasForm138";
 
         private static string Str(SqliteDataReader r, string col)
@@ -48,6 +49,10 @@ namespace BusinessLogic.Repository
             Relationship = Str(r, "Relationship"),
             GuardianContact = Str(r, "GuardianContact"),
             Address = Str(r, "Address"),
+
+            StudentType = Str(r, "StudentType") ?? "New Student",
+            PreviousSchool = Str(r, "PreviousSchool"),
+            PreviousSchoolYear = Str(r, "PreviousSchoolYear"),
 
             HasBirthCertificate = Convert.ToBoolean(
                 r["HasBirthCertificate"]
@@ -98,7 +103,27 @@ namespace BusinessLogic.Repository
                 (object)s.Address ?? DBNull.Value
             );
 
-            // DOCUMENT REQUIREMENTS
+            cmd.Parameters.AddWithValue(
+                "@StudentType",
+                string.IsNullOrWhiteSpace(s.StudentType)
+                    ? "New Student"
+                    : s.StudentType
+            );
+
+            cmd.Parameters.AddWithValue(
+                "@PreviousSchool",
+                string.IsNullOrWhiteSpace(s.PreviousSchool)
+                    ? (object)DBNull.Value
+                    : s.PreviousSchool
+            );
+
+            cmd.Parameters.AddWithValue(
+                "@PreviousSchoolYear",
+                string.IsNullOrWhiteSpace(s.PreviousSchoolYear)
+                    ? (object)DBNull.Value
+                    : s.PreviousSchoolYear
+            );
+
             cmd.Parameters.AddWithValue(
                 "@HasBirthCertificate",
                 s.HasBirthCertificate ? 1 : 0
@@ -238,6 +263,9 @@ namespace BusinessLogic.Repository
                             Relationship,
                             GuardianContact,
                             Address,
+                            StudentType,
+                            PreviousSchool,
+                            PreviousSchoolYear,
                             HasBirthCertificate,
                             HasGoodMoral,
                             HasForm138
@@ -255,6 +283,9 @@ namespace BusinessLogic.Repository
                             @Relationship,
                             @GuardianContact,
                             @Address,
+                            @StudentType,
+                            @PreviousSchool,
+                            @PreviousSchoolYear,
                             @HasBirthCertificate,
                             @HasGoodMoral,
                             @HasForm138
@@ -297,6 +328,9 @@ namespace BusinessLogic.Repository
                             Relationship = @Relationship,
                             GuardianContact = @GuardianContact,
                             Address = @Address,
+                            StudentType = @StudentType,
+                            PreviousSchool = @PreviousSchool,
+                            PreviousSchoolYear = @PreviousSchoolYear,
                             HasBirthCertificate = @HasBirthCertificate,
                             HasGoodMoral = @HasGoodMoral,
                             HasForm138 = @HasForm138
@@ -415,10 +449,7 @@ namespace BusinessLogic.Repository
                             firstNames[(i - 1) % firstNames.Length]
                         );
 
-                        cmd.Parameters.AddWithValue(
-                            "@MiddleName",
-                            "Sample"
-                        );
+                        cmd.Parameters.AddWithValue("@MiddleName", "Sample");
 
                         cmd.Parameters.AddWithValue(
                             "@Gender",
@@ -488,6 +519,9 @@ namespace BusinessLogic.Repository
                             s.Relationship,
                             s.GuardianContact,
                             s.Address,
+                            s.StudentType,
+                            s.PreviousSchool,
+                            s.PreviousSchoolYear,
                             s.HasBirthCertificate,
                             s.HasGoodMoral,
                             s.HasForm138

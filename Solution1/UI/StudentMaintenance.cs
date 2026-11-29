@@ -2,6 +2,7 @@
 using System;
 using System.Windows.Forms;
 using System.Text.RegularExpressions;
+using System.Drawing;
 using BusinessLogic.Repository;
 using Model;
 
@@ -20,10 +21,24 @@ namespace UI
 
             _studentRepository.SeedSampleStudents();
 
+            cbGender.Items.Clear();
             cbGender.Items.Add("Male");
             cbGender.Items.Add("Female");
-
             cbGender.DropDownStyle = ComboBoxStyle.DropDownList;
+
+            // STUDENT TYPE
+            cbStudentType.Items.Clear();
+            cbStudentType.Items.Add("New Student");
+            cbStudentType.Items.Add("Transferee");
+            cbStudentType.Items.Add("Returning Student");
+            cbStudentType.DropDownStyle = ComboBoxStyle.DropDownList;
+
+            cbStudentType.SelectedIndexChanged +=
+                cbStudentType_SelectedIndexChanged;
+
+            cbStudentType.SelectedIndex = 0;
+
+            UpdateStudentTypeFields();
 
             LoadStudents();
         }
@@ -32,10 +47,7 @@ namespace UI
         private bool IsValidName(string name)
         {
             return !string.IsNullOrWhiteSpace(name) &&
-                   Regex.IsMatch(
-                       name.Trim(),
-                       @"^[\p{L}\s'-]+$"
-                   );
+                   Regex.IsMatch(name.Trim(), @"^[\p{L}\s'-]+$");
         }
 
         // CONTACT VALIDATION
@@ -43,6 +55,29 @@ namespace UI
         {
             return !string.IsNullOrWhiteSpace(contact) &&
                    Regex.IsMatch(contact.Trim(), @"^[0-9]+$");
+        }
+
+        // STUDENT TYPE FIELDS
+        private void UpdateStudentTypeFields()
+        {
+            bool isNewStudent =
+                cbStudentType.Text == "New Student";
+
+            txtPreviousSchool.Enabled = !isNewStudent;
+            txtPreviousSchoolYear.Enabled = !isNewStudent;
+
+            if (isNewStudent)
+            {
+                txtPreviousSchool.Clear();
+                txtPreviousSchoolYear.Clear();
+            }
+        }
+
+        // STUDENT TYPE EVENT
+        private void cbStudentType_SelectedIndexChanged(
+            object sender, EventArgs e)
+        {
+            UpdateStudentTypeFields();
         }
 
         // FORM VALIDATION
@@ -113,6 +148,31 @@ namespace UI
                 return false;
             }
 
+            // STUDENT TYPE VALIDATION
+            if (cbStudentType.SelectedIndex == -1)
+            {
+                MessageBox.Show("Please select Student Type.");
+                cbStudentType.Focus();
+                return false;
+            }
+
+            if (cbStudentType.Text != "New Student")
+            {
+                if (string.IsNullOrWhiteSpace(txtPreviousSchool.Text))
+                {
+                    MessageBox.Show("Please enter the Previous School.");
+                    txtPreviousSchool.Focus();
+                    return false;
+                }
+
+                if (string.IsNullOrWhiteSpace(txtPreviousSchoolYear.Text))
+                {
+                    MessageBox.Show("Please enter the Previous School Year.");
+                    txtPreviousSchoolYear.Focus();
+                    return false;
+                }
+            }
+
             return true;
         }
 
@@ -125,14 +185,7 @@ namespace UI
                 dgvStudents.DataSource = null;
                 dgvStudents.DataSource = _studentRepository.GetAll();
 
-                dgvStudents.ReadOnly = true;
-                dgvStudents.AllowUserToAddRows = false;
-
-                dgvStudents.SelectionMode =
-                    DataGridViewSelectionMode.FullRowSelect;
-
-                dgvStudents.AutoSizeColumnsMode =
-                    DataGridViewAutoSizeColumnsMode.Fill;
+                ApplyStudentGridDesign();
             }
             catch (Exception ex)
             {
@@ -145,12 +198,158 @@ namespace UI
             }
         }
 
+        // APPLY DATAGRIDVIEW DESIGN
+        private void ApplyStudentGridDesign()
+        {
+            dgvStudents.ReadOnly = true;
+            dgvStudents.AllowUserToAddRows = false;
+            dgvStudents.AllowUserToDeleteRows = false;
+            dgvStudents.MultiSelect = false;
+
+            dgvStudents.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+
+            dgvStudents.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.None;
+
+            dgvStudents.ScrollBars = ScrollBars.Both;
+
+            // SHOW ROW SELECTOR
+            dgvStudents.RowHeadersVisible = true;
+            dgvStudents.RowHeadersWidth = 60;
+
+            // COMPACT HEADER AND ROW HEIGHT
+            dgvStudents.ColumnHeadersHeightSizeMode =
+                DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+
+            dgvStudents.ColumnHeadersHeight = 23;
+            dgvStudents.RowTemplate.Height = 30;
+
+
+            // ALIGNMENT
+            dgvStudents.ColumnHeadersDefaultCellStyle.Alignment =
+                DataGridViewContentAlignment.MiddleLeft;
+
+            dgvStudents.DefaultCellStyle.Alignment =
+                DataGridViewContentAlignment.MiddleLeft;
+
+            // SELECTED ROW COLOR
+            dgvStudents.DefaultCellStyle.SelectionBackColor =
+                SystemColors.Highlight;
+
+            dgvStudents.DefaultCellStyle.SelectionForeColor =
+                SystemColors.HighlightText;
+
+            dgvStudents.RowsDefaultCellStyle.SelectionBackColor =
+                SystemColors.Highlight;
+
+            dgvStudents.RowsDefaultCellStyle.SelectionForeColor =
+                SystemColors.HighlightText;
+
+            // CELL STYLE
+            dgvStudents.DefaultCellStyle.WrapMode =
+                DataGridViewTriState.False;
+
+            dgvStudents.ColumnHeadersDefaultCellStyle.WrapMode =
+                DataGridViewTriState.False;
+
+            dgvStudents.GridColor = Color.LightGray;
+            dgvStudents.BackgroundColor = SystemColors.Window;
+
+            dgvStudents.AllowUserToResizeColumns = true;
+            dgvStudents.AllowUserToResizeRows = false;
+
+            CustomizeStudentGrid();
+        }
+
+        // SET COLUMN WIDTH AND HEADER
+        private void SetStudentColumn(
+            string columnName,
+            string headerText,
+            int width)
+        {
+            if (dgvStudents.Columns.Contains(columnName))
+            {
+                dgvStudents.Columns[columnName].HeaderText =
+                    headerText;
+
+                dgvStudents.Columns[columnName].Width = width;
+            }
+        }
+
+        // CUSTOMIZE STUDENT DATAGRIDVIEW
+        private void CustomizeStudentGrid()
+        {
+            if (dgvStudents.Columns.Count == 0)
+                return;
+
+            // HIDE UNNECESSARY COLUMNS
+            if (dgvStudents.Columns.Contains("StudentId"))
+                dgvStudents.Columns["StudentId"].Visible = false;
+
+            if (dgvStudents.Columns.Contains("FullName"))
+                dgvStudents.Columns["FullName"].Visible = false;
+
+            // STUDENT TYPE FIRST
+            SetStudentColumn("StudentType", "Student Type", 200);
+
+            // PERSONAL INFORMATION
+            SetStudentColumn("LRN", "LRN", 120);
+            SetStudentColumn("LastName", "Last Name", 185);
+            SetStudentColumn("FirstName", "First Name", 188);
+            SetStudentColumn("MiddleName", "Middle Name", 180);
+            SetStudentColumn("Gender", "Gender", 110);
+            SetStudentColumn("DateOfBirth", "Date of Birth", 150);
+
+            // CONTACT INFORMATION
+            SetStudentColumn("ContactNo", "Contact Number", 160);
+            SetStudentColumn("GuardianName", "Guardian Name", 200);
+            SetStudentColumn("Relationship", "Relationship", 150);
+            SetStudentColumn("GuardianContact", "Guardian Contact", 170);
+            SetStudentColumn("Address", "Address", 280);
+
+            // PREVIOUS SCHOOL INFORMATION
+            SetStudentColumn("PreviousSchool", "Previous School", 250);
+
+            SetStudentColumn(
+                "PreviousSchoolYear",
+                "Previous School Year",
+                180
+            );
+
+            // DOCUMENT REQUIREMENTS
+            SetStudentColumn(
+                "HasBirthCertificate",
+                "Birth Certificate",
+                160
+            );
+
+            SetStudentColumn(
+                "HasGoodMoral",
+                "Good Moral",
+                140
+            );
+
+            SetStudentColumn(
+                "HasForm138",
+                "Form 138",
+                130
+            );
+
+            // ENSURE STUDENT TYPE IS FIRST
+            if (dgvStudents.Columns.Contains("StudentType"))
+            {
+                dgvStudents.Columns["StudentType"].DisplayIndex = 0;
+            }
+        }
+
         // GET STUDENT FROM FORM
         private Student GetStudentFromForm()
         {
             return new Student
             {
                 StudentId = selectedStudentId,
+
                 LRN = txtLRN.Text.Trim(),
                 LastName = txtLastName.Text.Trim(),
                 FirstName = txtFirstName.Text.Trim(),
@@ -167,7 +366,18 @@ namespace UI
                 GuardianContact = txtGuardianContactInfo.Text.Trim(),
                 Address = txtAddress.Text.Trim(),
 
-                // DOCUMENT REQUIREMENTS
+                StudentType = cbStudentType.Text,
+
+                PreviousSchool =
+                    cbStudentType.Text == "New Student"
+                    ? null
+                    : txtPreviousSchool.Text.Trim(),
+
+                PreviousSchoolYear =
+                    cbStudentType.Text == "New Student"
+                    ? null
+                    : txtPreviousSchoolYear.Text.Trim(),
+
                 HasBirthCertificate = chkBirthCertificate.Checked,
                 HasGoodMoral = chkGoodMoral.Checked,
                 HasForm138 = chkForm138.Checked
@@ -194,7 +404,13 @@ namespace UI
             txtGuardianContactInfo.Clear();
             txtAddress.Clear();
 
-            // CLEAR DOCUMENT CHECKBOXES
+            cbStudentType.SelectedIndex = 0;
+
+            txtPreviousSchool.Clear();
+            txtPreviousSchoolYear.Clear();
+
+            UpdateStudentTypeFields();
+
             chkBirthCertificate.Checked = false;
             chkGoodMoral.Checked = false;
             chkForm138.Checked = false;
@@ -256,8 +472,6 @@ namespace UI
             {
                 Application.Restart();
             }
-
-            this.Hide();
         }
 
         private void StudentMaintenance_Load(object sender, EventArgs e)
@@ -328,7 +542,18 @@ namespace UI
             txtAddress.Text =
                 row.Cells["Address"].Value?.ToString();
 
-            // RESTORE DOCUMENT CHECKBOXES
+            cbStudentType.Text =
+                row.Cells["StudentType"].Value?.ToString()
+                ?? "New Student";
+
+            txtPreviousSchool.Text =
+                row.Cells["PreviousSchool"].Value?.ToString();
+
+            txtPreviousSchoolYear.Text =
+                row.Cells["PreviousSchoolYear"].Value?.ToString();
+
+            UpdateStudentTypeFields();
+
             chkBirthCertificate.Checked =
                 Convert.ToBoolean(row.Cells["HasBirthCertificate"].Value);
 
@@ -415,10 +640,17 @@ namespace UI
                     string.IsNullOrWhiteSpace(searchText)
                     ? _studentRepository.GetAll()
                     : _studentRepository.Search(searchText);
+
+                ApplyStudentGridDesign();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Search failed: " + ex.Message);
+                MessageBox.Show(
+                    "Search failed: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
