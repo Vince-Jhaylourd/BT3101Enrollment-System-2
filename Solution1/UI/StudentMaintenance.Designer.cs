@@ -71,6 +71,10 @@
             this.dgvStudents = new System.Windows.Forms.DataGridView();
             this.txtRelationship = new System.Windows.Forms.TextBox();
             this.label6 = new System.Windows.Forms.Label();
+            this.label7 = new System.Windows.Forms.Label();
+            this.chkBirthCertificate = new System.Windows.Forms.CheckBox();
+            this.chkGoodMoral = new System.Windows.Forms.CheckBox();
+            this.chkForm138 = new System.Windows.Forms.CheckBox();
             this.panel1.SuspendLayout();
             this.panel3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvStudents)).BeginInit();
@@ -323,7 +327,7 @@
             // 
             this.lblGuardianName.AutoSize = true;
             this.lblGuardianName.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblGuardianName.Location = new System.Drawing.Point(1160, 185);
+            this.lblGuardianName.Location = new System.Drawing.Point(291, 270);
             this.lblGuardianName.Name = "lblGuardianName";
             this.lblGuardianName.Size = new System.Drawing.Size(146, 20);
             this.lblGuardianName.TabIndex = 37;
@@ -335,7 +339,7 @@
             this.txtLRN.Location = new System.Drawing.Point(293, 142);
             this.txtLRN.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.txtLRN.Name = "txtLRN";
-            this.txtLRN.Size = new System.Drawing.Size(205, 27);
+            this.txtLRN.Size = new System.Drawing.Size(210, 27);
             this.txtLRN.TabIndex = 38;
             this.txtLRN.Text = "000000000001";
             // 
@@ -378,10 +382,10 @@
             // txtGuardianName
             // 
             this.txtGuardianName.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtGuardianName.Location = new System.Drawing.Point(1164, 214);
+            this.txtGuardianName.Location = new System.Drawing.Point(293, 297);
             this.txtGuardianName.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.txtGuardianName.Name = "txtGuardianName";
-            this.txtGuardianName.Size = new System.Drawing.Size(193, 27);
+            this.txtGuardianName.Size = new System.Drawing.Size(210, 27);
             this.txtGuardianName.TabIndex = 43;
             // 
             // txtAddress
@@ -409,7 +413,7 @@
             this.cbGender.Location = new System.Drawing.Point(293, 207);
             this.cbGender.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.cbGender.Name = "cbGender";
-            this.cbGender.Size = new System.Drawing.Size(205, 28);
+            this.cbGender.Size = new System.Drawing.Size(210, 28);
             this.cbGender.TabIndex = 46;
             // 
             // dtpDateOfBirth
@@ -425,7 +429,7 @@
             // 
             this.btnAdd.BackColor = System.Drawing.Color.LimeGreen;
             this.btnAdd.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnAdd.Location = new System.Drawing.Point(293, 351);
+            this.btnAdd.Location = new System.Drawing.Point(293, 447);
             this.btnAdd.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Size = new System.Drawing.Size(161, 43);
@@ -438,7 +442,7 @@
             // 
             this.btnUpdate.BackColor = System.Drawing.Color.DodgerBlue;
             this.btnUpdate.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnUpdate.Location = new System.Drawing.Point(473, 351);
+            this.btnUpdate.Location = new System.Drawing.Point(481, 447);
             this.btnUpdate.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnUpdate.Name = "btnUpdate";
             this.btnUpdate.Size = new System.Drawing.Size(161, 43);
@@ -451,7 +455,7 @@
             // 
             this.btnDelete.BackColor = System.Drawing.Color.Red;
             this.btnDelete.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnDelete.Location = new System.Drawing.Point(662, 351);
+            this.btnDelete.Location = new System.Drawing.Point(662, 447);
             this.btnDelete.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnDelete.Name = "btnDelete";
             this.btnDelete.Size = new System.Drawing.Size(161, 43);
@@ -464,7 +468,7 @@
             // 
             this.btnClear.BackColor = System.Drawing.Color.Gray;
             this.btnClear.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnClear.Location = new System.Drawing.Point(850, 351);
+            this.btnClear.Location = new System.Drawing.Point(854, 447);
             this.btnClear.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(161, 43);
@@ -476,7 +480,7 @@
             // txtSearchStudents
             // 
             this.txtSearchStudents.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtSearchStudents.Location = new System.Drawing.Point(293, 436);
+            this.txtSearchStudents.Location = new System.Drawing.Point(293, 540);
             this.txtSearchStudents.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.txtSearchStudents.Name = "txtSearchStudents";
             this.txtSearchStudents.Size = new System.Drawing.Size(507, 27);
@@ -486,7 +490,7 @@
             // 
             this.label5.AutoSize = true;
             this.label5.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.Location = new System.Drawing.Point(289, 408);
+            this.label5.Location = new System.Drawing.Point(291, 504);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(310, 20);
             this.label5.TabIndex = 53;
@@ -496,7 +500,7 @@
             // 
             this.btnSearch.BackColor = System.Drawing.Color.DodgerBlue;
             this.btnSearch.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSearch.Location = new System.Drawing.Point(816, 428);
+            this.btnSearch.Location = new System.Drawing.Point(827, 524);
             this.btnSearch.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnSearch.Name = "btnSearch";
             this.btnSearch.Size = new System.Drawing.Size(161, 43);
@@ -510,33 +514,76 @@
             this.dgvStudents.AllowUserToAddRows = false;
             this.dgvStudents.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvStudents.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvStudents.Location = new System.Drawing.Point(293, 500);
+            this.dgvStudents.Location = new System.Drawing.Point(293, 581);
             this.dgvStudents.MultiSelect = false;
             this.dgvStudents.Name = "dgvStudents";
             this.dgvStudents.ReadOnly = true;
             this.dgvStudents.RowHeadersWidth = 51;
             this.dgvStudents.RowTemplate.Height = 24;
             this.dgvStudents.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvStudents.Size = new System.Drawing.Size(981, 283);
+            this.dgvStudents.Size = new System.Drawing.Size(981, 202);
             this.dgvStudents.TabIndex = 56;
             this.dgvStudents.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvStudents_CellClick);
             // 
             // txtRelationship
             // 
-            this.txtRelationship.Location = new System.Drawing.Point(293, 302);
+            this.txtRelationship.Location = new System.Drawing.Point(293, 364);
             this.txtRelationship.Name = "txtRelationship";
-            this.txtRelationship.Size = new System.Drawing.Size(205, 22);
+            this.txtRelationship.Size = new System.Drawing.Size(261, 22);
             this.txtRelationship.TabIndex = 57;
             // 
             // label6
             // 
             this.label6.AutoSize = true;
             this.label6.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label6.Location = new System.Drawing.Point(289, 270);
+            this.label6.Location = new System.Drawing.Point(291, 341);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(212, 20);
             this.label6.TabIndex = 58;
             this.label6.Text = "Relationship to Student*";
+            // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label7.Location = new System.Drawing.Point(654, 341);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(132, 20);
+            this.label7.TabIndex = 59;
+            this.label7.Text = "Requirements*";
+            // 
+            // chkBirthCertificate
+            // 
+            this.chkBirthCertificate.AutoSize = true;
+            this.chkBirthCertificate.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.chkBirthCertificate.Location = new System.Drawing.Point(724, 383);
+            this.chkBirthCertificate.Name = "chkBirthCertificate";
+            this.chkBirthCertificate.Size = new System.Drawing.Size(134, 20);
+            this.chkBirthCertificate.TabIndex = 60;
+            this.chkBirthCertificate.Text = "Birth Certificate";
+            this.chkBirthCertificate.UseVisualStyleBackColor = true;
+            // 
+            // chkGoodMoral
+            // 
+            this.chkGoodMoral.AutoSize = true;
+            this.chkGoodMoral.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.chkGoodMoral.Location = new System.Drawing.Point(952, 383);
+            this.chkGoodMoral.Name = "chkGoodMoral";
+            this.chkGoodMoral.Size = new System.Drawing.Size(110, 20);
+            this.chkGoodMoral.TabIndex = 61;
+            this.chkGoodMoral.Text = "Good Moral";
+            this.chkGoodMoral.UseVisualStyleBackColor = true;
+            // 
+            // chkForm138
+            // 
+            this.chkForm138.AutoSize = true;
+            this.chkForm138.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.chkForm138.Location = new System.Drawing.Point(1164, 383);
+            this.chkForm138.Name = "chkForm138";
+            this.chkForm138.Size = new System.Drawing.Size(92, 20);
+            this.chkForm138.TabIndex = 62;
+            this.chkForm138.Text = "Form 138";
+            this.chkForm138.UseVisualStyleBackColor = true;
             // 
             // StudentMaintenance
             // 
@@ -544,6 +591,10 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ButtonHighlight;
             this.ClientSize = new System.Drawing.Size(1429, 795);
+            this.Controls.Add(this.chkForm138);
+            this.Controls.Add(this.chkGoodMoral);
+            this.Controls.Add(this.chkBirthCertificate);
+            this.Controls.Add(this.label7);
             this.Controls.Add(this.label6);
             this.Controls.Add(this.txtRelationship);
             this.Controls.Add(this.dgvStudents);
@@ -636,5 +687,9 @@
         private System.Windows.Forms.DataGridView dgvStudents;
         private System.Windows.Forms.TextBox txtRelationship;
         private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.Label label7;
+        private System.Windows.Forms.CheckBox chkBirthCertificate;
+        private System.Windows.Forms.CheckBox chkGoodMoral;
+        private System.Windows.Forms.CheckBox chkForm138;
     }
 }

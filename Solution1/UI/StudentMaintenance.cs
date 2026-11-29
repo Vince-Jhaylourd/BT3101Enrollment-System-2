@@ -165,7 +165,12 @@ namespace UI
                 GuardianName = txtGuardianName.Text.Trim(),
                 Relationship = txtRelationship.Text.Trim(),
                 GuardianContact = txtGuardianContactInfo.Text.Trim(),
-                Address = txtAddress.Text.Trim()
+                Address = txtAddress.Text.Trim(),
+
+                // DOCUMENT REQUIREMENTS
+                HasBirthCertificate = chkBirthCertificate.Checked,
+                HasGoodMoral = chkGoodMoral.Checked,
+                HasForm138 = chkForm138.Checked
             };
         }
 
@@ -188,6 +193,11 @@ namespace UI
             txtRelationship.Clear();
             txtGuardianContactInfo.Clear();
             txtAddress.Clear();
+
+            // CLEAR DOCUMENT CHECKBOXES
+            chkBirthCertificate.Checked = false;
+            chkGoodMoral.Checked = false;
+            chkForm138.Checked = false;
 
             dgvStudents.ClearSelection();
         }
@@ -317,6 +327,16 @@ namespace UI
 
             txtAddress.Text =
                 row.Cells["Address"].Value?.ToString();
+
+            // RESTORE DOCUMENT CHECKBOXES
+            chkBirthCertificate.Checked =
+                Convert.ToBoolean(row.Cells["HasBirthCertificate"].Value);
+
+            chkGoodMoral.Checked =
+                Convert.ToBoolean(row.Cells["HasGoodMoral"].Value);
+
+            chkForm138.Checked =
+                Convert.ToBoolean(row.Cells["HasForm138"].Value);
         }
 
         // UPDATE STUDENT

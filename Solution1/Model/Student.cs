@@ -22,6 +22,11 @@ namespace Model
         public string GuardianContact { get; set; }
         public string Address { get; set; }
 
+        public bool HasBirthCertificate { get; set; }
+        public bool HasGoodMoral { get; set; }
+        public bool HasForm138 { get; set; }
+
+
         public string FullName =>
             $"{LastName}, {FirstName}" + (string.IsNullOrWhiteSpace(MiddleName) ? "" : " " + MiddleName);
     }

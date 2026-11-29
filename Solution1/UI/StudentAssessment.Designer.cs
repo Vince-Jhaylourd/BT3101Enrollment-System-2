@@ -269,7 +269,7 @@
             // 
             this.label7.AutoSize = true;
             this.label7.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label7.Location = new System.Drawing.Point(683, 354);
+            this.label7.Location = new System.Drawing.Point(847, 353);
             this.label7.Name = "label7";
             this.label7.Size = new System.Drawing.Size(115, 20);
             this.label7.TabIndex = 60;
@@ -279,7 +279,7 @@
             // 
             this.label8.AutoSize = true;
             this.label8.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label8.Location = new System.Drawing.Point(947, 354);
+            this.label8.Location = new System.Drawing.Point(1021, 353);
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(209, 20);
             this.label8.TabIndex = 61;
@@ -347,7 +347,7 @@
             // 
             // cbGradelevel
             // 
-            this.cbGradelevel.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cbGradelevel.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cbGradelevel.FormattingEnabled = true;
             this.cbGradelevel.Items.AddRange(new object[] {
             "Grade 1",
@@ -359,19 +359,20 @@
             this.cbGradelevel.Location = new System.Drawing.Point(289, 378);
             this.cbGradelevel.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.cbGradelevel.Name = "cbGradelevel";
-            this.cbGradelevel.Size = new System.Drawing.Size(141, 28);
+            this.cbGradelevel.Size = new System.Drawing.Size(141, 26);
             this.cbGradelevel.TabIndex = 68;
             this.cbGradelevel.SelectedIndexChanged += new System.EventHandler(this.cbGradelevel_SelectedIndexChanged);
             // 
             // txtSchoolYear
             // 
-            this.txtSchoolYear.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtSchoolYear.Location = new System.Drawing.Point(689, 379);
+            this.txtSchoolYear.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtSchoolYear.Location = new System.Drawing.Point(851, 380);
             this.txtSchoolYear.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.txtSchoolYear.Name = "txtSchoolYear";
-            this.txtSchoolYear.Size = new System.Drawing.Size(229, 27);
+            this.txtSchoolYear.Size = new System.Drawing.Size(156, 24);
             this.txtSchoolYear.TabIndex = 69;
             this.txtSchoolYear.Text = "2026-2027";
+            this.txtSchoolYear.TextChanged += new System.EventHandler(this.txtSchoolYear_TextChanged);
             // 
             // cbDiscountSchoolarship
             // 
@@ -383,10 +384,10 @@
             "25%",
             "30%",
             "50%"});
-            this.cbDiscountSchoolarship.Location = new System.Drawing.Point(949, 378);
+            this.cbDiscountSchoolarship.Location = new System.Drawing.Point(1025, 380);
             this.cbDiscountSchoolarship.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.cbDiscountSchoolarship.Name = "cbDiscountSchoolarship";
-            this.cbDiscountSchoolarship.Size = new System.Drawing.Size(297, 28);
+            this.cbDiscountSchoolarship.Size = new System.Drawing.Size(250, 28);
             this.cbDiscountSchoolarship.TabIndex = 70;
             this.cbDiscountSchoolarship.SelectedIndexChanged += new System.EventHandler(this.cbDiscountSchoolarship_SelectedIndexChanged);
             // 
@@ -428,7 +429,7 @@
             // 
             this.label12.AutoSize = true;
             this.label12.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label12.Location = new System.Drawing.Point(300, 533);
+            this.label12.Location = new System.Drawing.Point(300, 540);
             this.label12.Name = "label12";
             this.label12.Size = new System.Drawing.Size(159, 20);
             this.label12.TabIndex = 74;
@@ -441,7 +442,7 @@
             this.dgvListofStudents.Name = "dgvListofStudents";
             this.dgvListofStudents.RowHeadersWidth = 51;
             this.dgvListofStudents.RowTemplate.Height = 24;
-            this.dgvListofStudents.Size = new System.Drawing.Size(955, 150);
+            this.dgvListofStudents.Size = new System.Drawing.Size(984, 150);
             this.dgvListofStudents.TabIndex = 75;
             this.dgvListofStudents.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvListofStudents_CellClick);
             // 
@@ -452,23 +453,24 @@
             this.dgvListofStudents1.Name = "dgvListofStudents1";
             this.dgvListofStudents1.RowHeadersWidth = 51;
             this.dgvListofStudents1.RowTemplate.Height = 24;
-            this.dgvListofStudents1.Size = new System.Drawing.Size(948, 135);
+            this.dgvListofStudents1.Size = new System.Drawing.Size(977, 135);
             this.dgvListofStudents1.TabIndex = 76;
             this.dgvListofStudents1.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvListofStudents1_CellClick);
             // 
             // cbSection
             // 
+            this.cbSection.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cbSection.FormattingEnabled = true;
-            this.cbSection.Location = new System.Drawing.Point(476, 378);
+            this.cbSection.Location = new System.Drawing.Point(462, 378);
             this.cbSection.Name = "cbSection";
-            this.cbSection.Size = new System.Drawing.Size(162, 24);
+            this.cbSection.Size = new System.Drawing.Size(367, 26);
             this.cbSection.TabIndex = 77;
             // 
             // lblSection
             // 
             this.lblSection.AutoSize = true;
             this.lblSection.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblSection.Location = new System.Drawing.Point(473, 354);
+            this.lblSection.Location = new System.Drawing.Point(459, 354);
             this.lblSection.Name = "lblSection";
             this.lblSection.Size = new System.Drawing.Size(79, 20);
             this.lblSection.TabIndex = 78;

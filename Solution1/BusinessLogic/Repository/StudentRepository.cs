@@ -20,7 +20,8 @@ namespace BusinessLogic.Repository
 
         private const string SelectColumns =
             "StudentId, LRN, LastName, FirstName, MiddleName, Gender, DateOfBirth, " +
-            "ContactNo, GuardianName, Relationship, GuardianContact, Address";
+            "ContactNo, GuardianName, Relationship, GuardianContact, Address, " +
+            "HasBirthCertificate, HasGoodMoral, HasForm138";
 
         private static string Str(SqliteDataReader r, string col)
         {
@@ -36,15 +37,29 @@ namespace BusinessLogic.Repository
             FirstName = Str(r, "FirstName"),
             MiddleName = Str(r, "MiddleName"),
             Gender = Str(r, "Gender"),
+
             DateOfBirth = DateTime.Parse(
                 Str(r, "DateOfBirth"),
                 CultureInfo.InvariantCulture
             ),
+
             ContactNo = Str(r, "ContactNo"),
             GuardianName = Str(r, "GuardianName"),
             Relationship = Str(r, "Relationship"),
             GuardianContact = Str(r, "GuardianContact"),
-            Address = Str(r, "Address")
+            Address = Str(r, "Address"),
+
+            HasBirthCertificate = Convert.ToBoolean(
+                r["HasBirthCertificate"]
+            ),
+
+            HasGoodMoral = Convert.ToBoolean(
+                r["HasGoodMoral"]
+            ),
+
+            HasForm138 = Convert.ToBoolean(
+                r["HasForm138"]
+            )
         };
 
         private static void AddFields(SqliteCommand cmd, Student s)
@@ -52,11 +67,14 @@ namespace BusinessLogic.Repository
             cmd.Parameters.AddWithValue("@LRN", s.LRN);
             cmd.Parameters.AddWithValue("@LastName", s.LastName);
             cmd.Parameters.AddWithValue("@FirstName", s.FirstName);
+
             cmd.Parameters.AddWithValue(
                 "@MiddleName",
                 (object)s.MiddleName ?? DBNull.Value
             );
+
             cmd.Parameters.AddWithValue("@Gender", s.Gender);
+
             cmd.Parameters.AddWithValue(
                 "@DateOfBirth",
                 s.DateOfBirth.ToString(
@@ -64,16 +82,36 @@ namespace BusinessLogic.Repository
                     CultureInfo.InvariantCulture
                 )
             );
+
             cmd.Parameters.AddWithValue("@ContactNo", s.ContactNo);
             cmd.Parameters.AddWithValue("@GuardianName", s.GuardianName);
+
             cmd.Parameters.AddWithValue(
                 "@Relationship",
                 s.Relationship ?? ""
             );
+
             cmd.Parameters.AddWithValue("@GuardianContact", s.GuardianContact);
+
             cmd.Parameters.AddWithValue(
                 "@Address",
                 (object)s.Address ?? DBNull.Value
+            );
+
+            // DOCUMENT REQUIREMENTS
+            cmd.Parameters.AddWithValue(
+                "@HasBirthCertificate",
+                s.HasBirthCertificate ? 1 : 0
+            );
+
+            cmd.Parameters.AddWithValue(
+                "@HasGoodMoral",
+                s.HasGoodMoral ? 1 : 0
+            );
+
+            cmd.Parameters.AddWithValue(
+                "@HasForm138",
+                s.HasForm138 ? 1 : 0
             );
         }
 
@@ -199,7 +237,10 @@ namespace BusinessLogic.Repository
                             GuardianName,
                             Relationship,
                             GuardianContact,
-                            Address
+                            Address,
+                            HasBirthCertificate,
+                            HasGoodMoral,
+                            HasForm138
                         )
                         VALUES
                         (
@@ -213,7 +254,10 @@ namespace BusinessLogic.Repository
                             @GuardianName,
                             @Relationship,
                             @GuardianContact,
-                            @Address
+                            @Address,
+                            @HasBirthCertificate,
+                            @HasGoodMoral,
+                            @HasForm138
                         );
 
                         SELECT last_insert_rowid();";
@@ -252,7 +296,10 @@ namespace BusinessLogic.Repository
                             GuardianName = @GuardianName,
                             Relationship = @Relationship,
                             GuardianContact = @GuardianContact,
-                            Address = @Address
+                            Address = @Address,
+                            HasBirthCertificate = @HasBirthCertificate,
+                            HasGoodMoral = @HasGoodMoral,
+                            HasForm138 = @HasForm138
                         WHERE StudentId = @StudentId
                         AND IsDeleted = 0";
 
@@ -440,7 +487,10 @@ namespace BusinessLogic.Repository
                             s.GuardianName,
                             s.Relationship,
                             s.GuardianContact,
-                            s.Address
+                            s.Address,
+                            s.HasBirthCertificate,
+                            s.HasGoodMoral,
+                            s.HasForm138
                         FROM Students s
                         INNER JOIN Enrollments e
                             ON s.StudentId = e.StudentId
