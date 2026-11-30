@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Text.RegularExpressions;
 using System.Drawing;
 using System.Windows.Forms;
@@ -60,6 +59,20 @@ namespace UI
         {
             return !string.IsNullOrWhiteSpace(contact) &&
                    Regex.IsMatch(contact.Trim(), @"^[0-9]+$");
+        }
+
+        // AGE VALIDATION
+        // Student must already be 6 years old on today's date.
+        private bool IsAtLeastSixYearsOld()
+        {
+            DateTime birthDate = dtpDateOfBirth.Value.Date;
+            DateTime today = DateTime.Today;
+
+            // A birth date in the future is invalid.
+            if (birthDate > today)
+                return false;
+
+            return birthDate <= today.AddYears(-6);
         }
 
         // STUDENT TYPE FIELDS
@@ -125,6 +138,20 @@ namespace UI
             {
                 MessageBox.Show("Please select Gender.");
                 cbGender.Focus();
+                return false;
+            }
+
+            // AGE VALIDATION: BLOCK STUDENTS BELOW 6 YEARS OLD
+            if (!IsAtLeastSixYearsOld())
+            {
+                MessageBox.Show(
+                    "Student must be at least 6 years old to register/enroll.\n\n" +
+                    "Please check the Date of Birth.",
+                    "Age Requirement",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                dtpDateOfBirth.Focus();
                 return false;
             }
 
