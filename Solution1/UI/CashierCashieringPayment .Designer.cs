@@ -252,9 +252,9 @@
             this.lblStudentValue.Location = new System.Drawing.Point(332, 379);
             this.lblStudentValue.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblStudentValue.Name = "lblStudentValue";
-            this.lblStudentValue.Size = new System.Drawing.Size(44, 16);
+            this.lblStudentValue.Size = new System.Drawing.Size(15, 16);
             this.lblStudentValue.TabIndex = 14;
-            this.lblStudentValue.Text = "label7";
+            this.lblStudentValue.Text = "--";
             // 
             // label6
             // 
@@ -272,9 +272,9 @@
             this.lblTotalAssessmentValue.Location = new System.Drawing.Point(637, 379);
             this.lblTotalAssessmentValue.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblTotalAssessmentValue.Name = "lblTotalAssessmentValue";
-            this.lblTotalAssessmentValue.Size = new System.Drawing.Size(44, 16);
+            this.lblTotalAssessmentValue.Size = new System.Drawing.Size(15, 16);
             this.lblTotalAssessmentValue.TabIndex = 16;
-            this.lblTotalAssessmentValue.Text = "label9";
+            this.lblTotalAssessmentValue.Text = "--";
             // 
             // label8
             // 
@@ -292,9 +292,9 @@
             this.lblTotalPaidValue.Location = new System.Drawing.Point(831, 379);
             this.lblTotalPaidValue.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblTotalPaidValue.Name = "lblTotalPaidValue";
-            this.lblTotalPaidValue.Size = new System.Drawing.Size(51, 16);
+            this.lblTotalPaidValue.Size = new System.Drawing.Size(15, 16);
             this.lblTotalPaidValue.TabIndex = 18;
-            this.lblTotalPaidValue.Text = "label11";
+            this.lblTotalPaidValue.Text = "--";
             // 
             // label10
             // 
@@ -312,9 +312,9 @@
             this.lblRemainingBalanceValue.Location = new System.Drawing.Point(1015, 379);
             this.lblRemainingBalanceValue.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblRemainingBalanceValue.Name = "lblRemainingBalanceValue";
-            this.lblRemainingBalanceValue.Size = new System.Drawing.Size(51, 16);
+            this.lblRemainingBalanceValue.Size = new System.Drawing.Size(15, 16);
             this.lblRemainingBalanceValue.TabIndex = 20;
-            this.lblRemainingBalanceValue.Text = "label15";
+            this.lblRemainingBalanceValue.Text = "--";
             // 
             // label14
             // 
