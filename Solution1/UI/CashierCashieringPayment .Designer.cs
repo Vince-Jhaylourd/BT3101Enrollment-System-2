@@ -63,6 +63,11 @@
             this.printPreviewDialog1 = new System.Windows.Forms.PrintPreviewDialog();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
+            this.lblQuarter4Status = new System.Windows.Forms.Label();
+            this.lblQuarter3Status = new System.Windows.Forms.Label();
+            this.lblQuarter2Status = new System.Windows.Forms.Label();
+            this.lblQuarter1Status = new System.Windows.Forms.Label();
+            this.lblMandatoryStatus = new System.Windows.Forms.Label();
             this.label24 = new System.Windows.Forms.Label();
             this.lblAllocationTotal = new System.Windows.Forms.Label();
             this.lblQuarter4Applied = new System.Windows.Forms.Label();
@@ -75,11 +80,6 @@
             this.label11 = new System.Windows.Forms.Label();
             this.label9 = new System.Windows.Forms.Label();
             this.label7 = new System.Windows.Forms.Label();
-            this.lblMandatoryStatus = new System.Windows.Forms.Label();
-            this.lblQuarter1Status = new System.Windows.Forms.Label();
-            this.lblQuarter2Status = new System.Windows.Forms.Label();
-            this.lblQuarter3Status = new System.Windows.Forms.Label();
-            this.lblQuarter4Status = new System.Windows.Forms.Label();
             this.panel2.SuspendLayout();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvStudents)).BeginInit();
@@ -384,9 +384,9 @@
             this.label13.Location = new System.Drawing.Point(17, 108);
             this.label13.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(108, 16);
+            this.label13.Size = new System.Drawing.Size(113, 16);
             this.label13.TabIndex = 26;
-            this.label13.Text = "Payment Method";
+            this.label13.Text = "Payment Scheme";
             // 
             // label16
             // 
@@ -463,6 +463,56 @@
             this.groupBox2.TabIndex = 30;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Payment Allocation";
+            // 
+            // lblQuarter4Status
+            // 
+            this.lblQuarter4Status.AutoSize = true;
+            this.lblQuarter4Status.Location = new System.Drawing.Point(203, 212);
+            this.lblQuarter4Status.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblQuarter4Status.Name = "lblQuarter4Status";
+            this.lblQuarter4Status.Size = new System.Drawing.Size(15, 16);
+            this.lblQuarter4Status.TabIndex = 42;
+            this.lblQuarter4Status.Text = "--";
+            // 
+            // lblQuarter3Status
+            // 
+            this.lblQuarter3Status.AutoSize = true;
+            this.lblQuarter3Status.Location = new System.Drawing.Point(203, 166);
+            this.lblQuarter3Status.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblQuarter3Status.Name = "lblQuarter3Status";
+            this.lblQuarter3Status.Size = new System.Drawing.Size(15, 16);
+            this.lblQuarter3Status.TabIndex = 41;
+            this.lblQuarter3Status.Text = "--";
+            // 
+            // lblQuarter2Status
+            // 
+            this.lblQuarter2Status.AutoSize = true;
+            this.lblQuarter2Status.Location = new System.Drawing.Point(203, 118);
+            this.lblQuarter2Status.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblQuarter2Status.Name = "lblQuarter2Status";
+            this.lblQuarter2Status.Size = new System.Drawing.Size(15, 16);
+            this.lblQuarter2Status.TabIndex = 40;
+            this.lblQuarter2Status.Text = "--";
+            // 
+            // lblQuarter1Status
+            // 
+            this.lblQuarter1Status.AutoSize = true;
+            this.lblQuarter1Status.Location = new System.Drawing.Point(203, 75);
+            this.lblQuarter1Status.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblQuarter1Status.Name = "lblQuarter1Status";
+            this.lblQuarter1Status.Size = new System.Drawing.Size(15, 16);
+            this.lblQuarter1Status.TabIndex = 39;
+            this.lblQuarter1Status.Text = "--";
+            // 
+            // lblMandatoryStatus
+            // 
+            this.lblMandatoryStatus.AutoSize = true;
+            this.lblMandatoryStatus.Location = new System.Drawing.Point(203, 38);
+            this.lblMandatoryStatus.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblMandatoryStatus.Name = "lblMandatoryStatus";
+            this.lblMandatoryStatus.Size = new System.Drawing.Size(15, 16);
+            this.lblMandatoryStatus.TabIndex = 38;
+            this.lblMandatoryStatus.Text = "--";
             // 
             // label24
             // 
@@ -585,56 +635,6 @@
             this.label7.Size = new System.Drawing.Size(119, 16);
             this.label7.TabIndex = 26;
             this.label7.Text = "Mandatory Fees";
-            // 
-            // lblMandatoryStatus
-            // 
-            this.lblMandatoryStatus.AutoSize = true;
-            this.lblMandatoryStatus.Location = new System.Drawing.Point(203, 38);
-            this.lblMandatoryStatus.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblMandatoryStatus.Name = "lblMandatoryStatus";
-            this.lblMandatoryStatus.Size = new System.Drawing.Size(15, 16);
-            this.lblMandatoryStatus.TabIndex = 38;
-            this.lblMandatoryStatus.Text = "--";
-            // 
-            // lblQuarter1Status
-            // 
-            this.lblQuarter1Status.AutoSize = true;
-            this.lblQuarter1Status.Location = new System.Drawing.Point(203, 75);
-            this.lblQuarter1Status.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblQuarter1Status.Name = "lblQuarter1Status";
-            this.lblQuarter1Status.Size = new System.Drawing.Size(15, 16);
-            this.lblQuarter1Status.TabIndex = 39;
-            this.lblQuarter1Status.Text = "--";
-            // 
-            // lblQuarter2Status
-            // 
-            this.lblQuarter2Status.AutoSize = true;
-            this.lblQuarter2Status.Location = new System.Drawing.Point(203, 118);
-            this.lblQuarter2Status.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblQuarter2Status.Name = "lblQuarter2Status";
-            this.lblQuarter2Status.Size = new System.Drawing.Size(15, 16);
-            this.lblQuarter2Status.TabIndex = 40;
-            this.lblQuarter2Status.Text = "--";
-            // 
-            // lblQuarter3Status
-            // 
-            this.lblQuarter3Status.AutoSize = true;
-            this.lblQuarter3Status.Location = new System.Drawing.Point(203, 166);
-            this.lblQuarter3Status.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblQuarter3Status.Name = "lblQuarter3Status";
-            this.lblQuarter3Status.Size = new System.Drawing.Size(15, 16);
-            this.lblQuarter3Status.TabIndex = 41;
-            this.lblQuarter3Status.Text = "--";
-            // 
-            // lblQuarter4Status
-            // 
-            this.lblQuarter4Status.AutoSize = true;
-            this.lblQuarter4Status.Location = new System.Drawing.Point(203, 212);
-            this.lblQuarter4Status.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblQuarter4Status.Name = "lblQuarter4Status";
-            this.lblQuarter4Status.Size = new System.Drawing.Size(15, 16);
-            this.lblQuarter4Status.TabIndex = 42;
-            this.lblQuarter4Status.Text = "--";
             // 
             // CashierCashieringPayment
             // 
