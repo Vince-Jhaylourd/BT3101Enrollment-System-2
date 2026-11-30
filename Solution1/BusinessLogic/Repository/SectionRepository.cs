@@ -1,9 +1,9 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using BusinessLogic;
 using Microsoft.Data.Sqlite;
 using Model;
-using System.Collections.Generic;
 
 namespace BusinessLogic.Repository
 {
@@ -33,15 +33,12 @@ namespace BusinessLogic.Repository
                 using (var command = connection.CreateCommand())
                 {
                     command.CommandText = query;
-
-                    return Convert.ToInt32(
-                        command.ExecuteScalar()
-                    );
+                    return Convert.ToInt32(command.ExecuteScalar());
                 }
             }
         }
 
-        // GET ALL ACTIVE SECTIONS
+        // GET ALL SECTIONS WITH ENROLLED COUNT
         public List<Section> GetAllSections()
         {
             var sections = new List<Section>();
@@ -51,10 +48,21 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string query = @"
-                    SELECT *
+                    SELECT
+                        Sections.SectionId,
+                        Sections.SectionName,
+                        Sections.GradeLevel,
+                        Sections.SchoolYear,
+                        Sections.Capacity,
+                        Sections.IsActive,
+                        (
+                            SELECT COUNT(*)
+                            FROM Enrollments
+                            WHERE Enrollments.SectionId = Sections.SectionId
+                              AND Enrollments.Status = 'Enrolled'
+                        ) AS EnrolledCount
                     FROM Sections
-                    WHERE IsActive = 1
-                    ORDER BY GradeLevel, SectionName;
+                    ORDER BY Sections.GradeLevel, Sections.SectionName;
                 ";
 
                 using (var command = connection.CreateCommand())
@@ -72,7 +80,8 @@ namespace BusinessLogic.Repository
                                 GradeLevel = reader["GradeLevel"].ToString(),
                                 SchoolYear = reader["SchoolYear"].ToString(),
                                 Capacity = Convert.ToInt32(reader["Capacity"]),
-                                IsActive = Convert.ToInt32(reader["IsActive"])
+                                IsActive = Convert.ToInt32(reader["IsActive"]),
+                                EnrolledCount = Convert.ToInt32(reader["EnrolledCount"])
                             });
                         }
                     }
@@ -100,17 +109,10 @@ namespace BusinessLogic.Repository
                 {
                     command.CommandText = query;
 
-                    command.Parameters.AddWithValue(
-                        "@SectionName", section.SectionName);
-
-                    command.Parameters.AddWithValue(
-                        "@GradeLevel", section.GradeLevel);
-
-                    command.Parameters.AddWithValue(
-                        "@SchoolYear", section.SchoolYear);
-
-                    command.Parameters.AddWithValue(
-                        "@Capacity", section.Capacity);
+                    command.Parameters.AddWithValue("@SectionName", section.SectionName);
+                    command.Parameters.AddWithValue("@GradeLevel", section.GradeLevel);
+                    command.Parameters.AddWithValue("@SchoolYear", section.SchoolYear);
+                    command.Parameters.AddWithValue("@Capacity", section.Capacity);
 
                     return command.ExecuteNonQuery() > 0;
                 }
@@ -137,20 +139,11 @@ namespace BusinessLogic.Repository
                 {
                     command.CommandText = query;
 
-                    command.Parameters.AddWithValue(
-                        "@SectionId", section.SectionId);
-
-                    command.Parameters.AddWithValue(
-                        "@SectionName", section.SectionName);
-
-                    command.Parameters.AddWithValue(
-                        "@GradeLevel", section.GradeLevel);
-
-                    command.Parameters.AddWithValue(
-                        "@SchoolYear", section.SchoolYear);
-
-                    command.Parameters.AddWithValue(
-                        "@Capacity", section.Capacity);
+                    command.Parameters.AddWithValue("@SectionId", section.SectionId);
+                    command.Parameters.AddWithValue("@SectionName", section.SectionName);
+                    command.Parameters.AddWithValue("@GradeLevel", section.GradeLevel);
+                    command.Parameters.AddWithValue("@SchoolYear", section.SchoolYear);
+                    command.Parameters.AddWithValue("@Capacity", section.Capacity);
 
                     return command.ExecuteNonQuery() > 0;
                 }
@@ -167,15 +160,38 @@ namespace BusinessLogic.Repository
                 string query = @"
                     UPDATE Sections
                     SET IsActive = 0
-                    WHERE SectionId = @SectionId;
+                    WHERE SectionId = @SectionId
+                      AND IsActive = 1;
                 ";
 
                 using (var command = connection.CreateCommand())
                 {
                     command.CommandText = query;
+                    command.Parameters.AddWithValue("@SectionId", sectionId);
 
-                    command.Parameters.AddWithValue(
-                        "@SectionId", sectionId);
+                    return command.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        // REACTIVATE SECTION
+        public bool ReactivateSection(int sectionId)
+        {
+            using (var connection = _database.GetConnection())
+            {
+                connection.Open();
+
+                string query = @"
+                    UPDATE Sections
+                    SET IsActive = 1
+                    WHERE SectionId = @SectionId
+                      AND IsActive = 0;
+                ";
+
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = query;
+                    command.Parameters.AddWithValue("@SectionId", sectionId);
 
                     return command.ExecuteNonQuery() > 0;
                 }
@@ -199,13 +215,9 @@ namespace BusinessLogic.Repository
                 using (var command = connection.CreateCommand())
                 {
                     command.CommandText = query;
+                    command.Parameters.AddWithValue("@SectionId", sectionId);
 
-                    command.Parameters.AddWithValue(
-                        "@SectionId", sectionId);
-
-                    return Convert.ToInt32(
-                        command.ExecuteScalar()
-                    );
+                    return Convert.ToInt32(command.ExecuteScalar());
                 }
             }
         }
@@ -222,30 +234,38 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string query = @"
-                    SELECT SectionId, SectionName, GradeLevel,
-                           SchoolYear, Capacity, IsActive
+                    SELECT
+                        Sections.SectionId,
+                        Sections.SectionName,
+                        Sections.GradeLevel,
+                        Sections.SchoolYear,
+                        Sections.Capacity,
+                        Sections.IsActive,
+                        (
+                            SELECT COUNT(*)
+                            FROM Enrollments
+                            WHERE Enrollments.SectionId = Sections.SectionId
+                              AND Enrollments.Status = 'Enrolled'
+                        ) AS EnrolledCount
                     FROM Sections
-                    WHERE GradeLevel = @GradeLevel
-                      AND SchoolYear = @SchoolYear
-                      AND IsActive = 1
+                    WHERE Sections.GradeLevel = @GradeLevel
+                      AND Sections.SchoolYear = @SchoolYear
+                      AND Sections.IsActive = 1
                       AND (
                           SELECT COUNT(*)
                           FROM Enrollments
                           WHERE Enrollments.SectionId = Sections.SectionId
                             AND Enrollments.Status = 'Enrolled'
-                      ) < Capacity
-                    ORDER BY SectionName;
+                      ) < Sections.Capacity
+                    ORDER BY Sections.SectionName;
                 ";
 
                 using (var command = connection.CreateCommand())
                 {
                     command.CommandText = query;
 
-                    command.Parameters.AddWithValue(
-                        "@GradeLevel", gradeLevel);
-
-                    command.Parameters.AddWithValue(
-                        "@SchoolYear", schoolYear);
+                    command.Parameters.AddWithValue("@GradeLevel", gradeLevel);
+                    command.Parameters.AddWithValue("@SchoolYear", schoolYear);
 
                     using (var reader = command.ExecuteReader())
                     {
@@ -258,7 +278,8 @@ namespace BusinessLogic.Repository
                                 GradeLevel = reader["GradeLevel"].ToString(),
                                 SchoolYear = reader["SchoolYear"].ToString(),
                                 Capacity = Convert.ToInt32(reader["Capacity"]),
-                                IsActive = Convert.ToInt32(reader["IsActive"])
+                                IsActive = Convert.ToInt32(reader["IsActive"]),
+                                EnrolledCount = Convert.ToInt32(reader["EnrolledCount"])
                             });
                         }
                     }
@@ -269,7 +290,6 @@ namespace BusinessLogic.Repository
         }
 
         // GET ALL SECTIONS WITH CAPACITY INFORMATION
-        // INCLUDES FULL SECTIONS
         public List<Section> GetSectionsWithCapacity(
             string gradeLevel,
             string schoolYear)
@@ -288,20 +308,16 @@ namespace BusinessLogic.Repository
                         Sections.SchoolYear,
                         Sections.Capacity,
                         Sections.IsActive,
-
                         (
                             SELECT COUNT(*)
                             FROM Enrollments
                             WHERE Enrollments.SectionId = Sections.SectionId
                               AND Enrollments.Status = 'Enrolled'
                         ) AS EnrolledCount
-
                     FROM Sections
-
                     WHERE Sections.GradeLevel = @GradeLevel
                       AND Sections.SchoolYear = @SchoolYear
                       AND Sections.IsActive = 1
-
                     ORDER BY Sections.SectionName;
                 ";
 
@@ -309,11 +325,8 @@ namespace BusinessLogic.Repository
                 {
                     command.CommandText = query;
 
-                    command.Parameters.AddWithValue(
-                        "@GradeLevel", gradeLevel);
-
-                    command.Parameters.AddWithValue(
-                        "@SchoolYear", schoolYear);
+                    command.Parameters.AddWithValue("@GradeLevel", gradeLevel);
+                    command.Parameters.AddWithValue("@SchoolYear", schoolYear);
 
                     using (var reader = command.ExecuteReader())
                     {

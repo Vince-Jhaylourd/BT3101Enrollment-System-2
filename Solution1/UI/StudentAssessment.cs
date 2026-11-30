@@ -32,46 +32,120 @@ namespace UI
             LoadStudents();
         }
 
+        // LOAD STUDENTS AND ASSESSED STUDENTS
         private void LoadStudents()
         {
             try
             {
+                // LOAD ALL STUDENTS
                 dgvListofStudents.AutoGenerateColumns = true;
+                dgvListofStudents.DataSource = null;
                 dgvListofStudents.DataSource = _studentRepository.GetAll();
 
                 dgvListofStudents.ReadOnly = true;
                 dgvListofStudents.AllowUserToAddRows = false;
+                dgvListofStudents.AllowUserToDeleteRows = false;
+                dgvListofStudents.MultiSelect = false;
+
                 dgvListofStudents.SelectionMode =
                     DataGridViewSelectionMode.FullRowSelect;
-                dgvListofStudents.AutoSizeColumnsMode =
-                    DataGridViewAutoSizeColumnsMode.Fill;
 
+                dgvListofStudents.AutoSizeColumnsMode =
+                    DataGridViewAutoSizeColumnsMode.None;
+
+                dgvListofStudents.ScrollBars = ScrollBars.Both;
+
+                CustomizeStudentGrid();
+
+                // LOAD ASSESSED STUDENTS
                 dgvListofStudents1.AutoGenerateColumns = true;
+                dgvListofStudents1.DataSource = null;
                 dgvListofStudents1.DataSource =
                     _assessmentRepository.GetAssessedStudents();
 
+                if (dgvListofStudents1.Columns["StudentId"] != null)
+                    dgvListofStudents1.Columns["StudentId"].Visible = false;
+
                 if (dgvListofStudents1.Columns["TotalFees"] != null)
-                    dgvListofStudents1.Columns["TotalFees"].DefaultCellStyle.Format = "₱#,##0.00";
+                    dgvListofStudents1.Columns["TotalFees"]
+                        .DefaultCellStyle.Format = "₱#,##0.00";
 
                 if (dgvListofStudents1.Columns["Discount"] != null)
-                    dgvListofStudents1.Columns["Discount"].DefaultCellStyle.Format = "₱#,##0.00";
+                    dgvListofStudents1.Columns["Discount"]
+                        .DefaultCellStyle.Format = "₱#,##0.00";
 
                 if (dgvListofStudents1.Columns["TotalPaid"] != null)
-                    dgvListofStudents1.Columns["TotalPaid"].DefaultCellStyle.Format = "₱#,##0.00";
+                    dgvListofStudents1.Columns["TotalPaid"]
+                        .DefaultCellStyle.Format = "₱#,##0.00";
 
                 if (dgvListofStudents1.Columns["Balance"] != null)
-                    dgvListofStudents1.Columns["Balance"].DefaultCellStyle.Format = "₱#,##0.00";
+                    dgvListofStudents1.Columns["Balance"]
+                        .DefaultCellStyle.Format = "₱#,##0.00";
 
                 dgvListofStudents1.ReadOnly = true;
                 dgvListofStudents1.AllowUserToAddRows = false;
+
                 dgvListofStudents1.SelectionMode =
                     DataGridViewSelectionMode.FullRowSelect;
+
                 dgvListofStudents1.AutoSizeColumnsMode =
                     DataGridViewAutoSizeColumnsMode.Fill;
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Unable to load students: " + ex.Message);
+                MessageBox.Show(
+                    "Unable to load students: " + ex.Message
+                );
+            }
+        }
+
+        // CUSTOMIZE STUDENT LIST
+        private void CustomizeStudentGrid()
+        {
+            if (dgvListofStudents.Columns["StudentId"] != null)
+                dgvListofStudents.Columns["StudentId"].Visible = false;
+
+            if (dgvListofStudents.Columns["FullName"] != null)
+                dgvListofStudents.Columns["FullName"].Visible = false;
+
+            SetStudentColumn("StudentType", "Student Type", 200);
+            SetStudentColumn("LRN", "LRN", 120);
+            SetStudentColumn("LastName", "Last Name", 150);
+            SetStudentColumn("FirstName", "First Name", 150);
+            SetStudentColumn("MiddleName", "Middle Name", 140);
+            SetStudentColumn("Gender", "Gender", 100);
+            SetStudentColumn("DateOfBirth", "Date of Birth", 130);
+            SetStudentColumn("ContactNo", "Contact Number", 150);
+            SetStudentColumn("GuardianName", "Guardian Name", 180);
+            SetStudentColumn("Relationship", "Relationship", 130);
+            SetStudentColumn("GuardianContact", "Guardian Contact", 150);
+            SetStudentColumn("Address", "Address", 280);
+            SetStudentColumn("PreviousSchool", "Previous School", 250);
+            SetStudentColumn(
+                "PreviousSchoolYear",
+                "Previous School Year",
+                170
+            );
+
+            // STUDENT TYPE WILL BE THE FIRST COLUMN
+            if (dgvListofStudents.Columns["StudentType"] != null)
+            {
+                dgvListofStudents.Columns["StudentType"].DisplayIndex = 0;
+            }
+        }
+
+        // SET COLUMN HEADER AND WIDTH
+        private void SetStudentColumn(
+            string columnName,
+            string headerText,
+            int width)
+        {
+            if (dgvListofStudents.Columns[columnName] != null)
+            {
+                dgvListofStudents.Columns[columnName].HeaderText =
+                    headerText;
+
+                dgvListofStudents.Columns[columnName].Width = width;
             }
         }
 
@@ -108,6 +182,7 @@ namespace UI
             }
         }
 
+        // SEARCH STUDENTS
         private void SearchStudents()
         {
             string searchText = txtSearchStudent.Text.Trim().ToLower();
@@ -116,14 +191,19 @@ namespace UI
 
             var filteredStudents = students
                 .Where(student =>
-                    student.LRN.ToLower().Contains(searchText) ||
-                    student.FirstName.ToLower().Contains(searchText) ||
-                    student.LastName.ToLower().Contains(searchText))
+                    (student.LRN ?? "").ToLower().Contains(searchText) ||
+                    (student.FirstName ?? "").ToLower().Contains(searchText) ||
+                    (student.LastName ?? "").ToLower().Contains(searchText) ||
+                    (student.StudentType ?? "").ToLower().Contains(searchText))
                 .ToList();
 
+            dgvListofStudents.DataSource = null;
             dgvListofStudents.DataSource = filteredStudents;
+
+            CustomizeStudentGrid();
         }
 
+        // CALCULATE ASSESSMENT
         private void CalculateAssessment(object sender, EventArgs e)
         {
             string gradeLevel = cbGradelevel.Text.Trim();
@@ -155,14 +235,19 @@ namespace UI
                 );
 
             lblTuition.Text = "₱" + tuition.ToString("N2");
-            lblMandatorySchoolFees.Text = "₱" + mandatoryFees.ToString("N2");
+            lblMandatorySchoolFees.Text =
+                "₱" + mandatoryFees.ToString("N2");
+
             lblDiscount.Text = "₱" + discount.ToString("N2");
             lblTotalAssessment.Text = "₱" + total.ToString("N2");
         }
 
+        // NAVIGATION
         private void btnHome_Click(object sender, EventArgs e)
         {
-            RegistrarLandingPage HomeForm = new RegistrarLandingPage();
+            RegistrarLandingPage HomeForm =
+                new RegistrarLandingPage();
+
             HomeForm.Show();
             this.Hide();
         }
@@ -214,12 +299,14 @@ namespace UI
             }
         }
 
+        // DISCOUNT CHANGED
         private void cbDiscountSchoolarship_SelectedIndexChanged(
             object sender, EventArgs e)
         {
             CalculateAssessment(sender, e);
         }
 
+        // GRADE LEVEL CHANGED
         private void cbGradelevel_SelectedIndexChanged(
             object sender, EventArgs e)
         {
@@ -233,6 +320,7 @@ namespace UI
             LoadAvailableSections();
         }
 
+        // COMPUTE AND SAVE ASSESSMENT
         private void btnComputeSaveAssessment_Click(object sender, EventArgs e)
         {
             try
@@ -270,17 +358,8 @@ namespace UI
                     return;
                 }
 
-                List<string> missingRequirements = new List<string>();
-
-                if (!selectedStudent.HasGoodMoral)
-                {
-                    missingRequirements.Add("Good Moral Certificate");
-                }
-
-                if (!selectedStudent.HasBirthCertificate)
-                {
-                    missingRequirements.Add("Birth Certificate");
-                }
+                List<string> missingRequirements =
+                    new List<string>();
 
                 if (!selectedStudent.HasForm138)
                 {
@@ -309,6 +388,7 @@ namespace UI
                     MessageBox.Show(
                         "This student is already enrolled and assessed for this school year."
                     );
+
                     return;
                 }
 
@@ -364,6 +444,7 @@ namespace UI
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning
                     );
+
                     return;
                 }
 
@@ -380,10 +461,14 @@ namespace UI
 
                 // UPDATE ASSESSMENT LABELS
                 lblTuition.Text = "₱" + tuition.ToString("N2");
+
                 lblMandatorySchoolFees.Text =
                     "₱" + mandatoryFees.ToString("N2");
+
                 lblDiscount.Text = "₱" + discount.ToString("N2");
-                lblTotalAssessment.Text = "₱" + total.ToString("N2");
+
+                lblTotalAssessment.Text =
+                    "₱" + total.ToString("N2");
 
                 MessageBox.Show(
                     "Assessment and enrollment saved successfully!",
@@ -395,6 +480,8 @@ namespace UI
                 // REFRESH STUDENT AND SECTION LISTS
                 LoadStudents();
                 LoadAvailableSections();
+
+                selectedStudentId = 0;
             }
             catch (Exception ex)
             {
@@ -404,6 +491,7 @@ namespace UI
             }
         }
 
+        // SELECT STUDENT
         private void dgvListofStudents_CellClick(
             object sender, DataGridViewCellEventArgs e)
         {
@@ -418,6 +506,7 @@ namespace UI
             }
         }
 
+        // SELECT ASSESSED STUDENT
         private void dgvListofStudents1_CellClick(
             object sender, DataGridViewCellEventArgs e)
         {
@@ -430,6 +519,7 @@ namespace UI
             }
         }
 
+        // FIND STUDENT
         private void btnFindStudent_Click(object sender, EventArgs e)
         {
             SearchStudents();

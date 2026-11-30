@@ -1,7 +1,8 @@
-﻿using System;
-using Microsoft.Data.Sqlite;
+﻿
+using System;
 using System.Collections.Generic;
 using BusinessLogic;
+using Microsoft.Data.Sqlite;
 using Model;
 
 namespace BusinessLogic.Repository
@@ -10,13 +11,13 @@ namespace BusinessLogic.Repository
     {
         private readonly SQLiteDatabase _database;
 
-
         public PaymentRepository()
         {
             _database = new SQLiteDatabase();
             _database.InitializeDatabase();
         }
 
+        // GET LATEST ASSESSMENT ID
         public int GetAssessmentId(int studentId)
         {
             using (var connection = _database.GetConnection())
@@ -35,80 +36,467 @@ namespace BusinessLogic.Repository
                 using (var command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.AddWithValue(
-                        "@StudentId",
-                        studentId
-                    );
+                    command.Parameters.AddWithValue("@StudentId", studentId);
 
                     object result = command.ExecuteScalar();
 
-                    if (result == null)
-                        return 0;
-
-                    return Convert.ToInt32(result);
+                    return result == null ? 0 : Convert.ToInt32(result);
                 }
             }
         }
 
-        public int RecordPayment(int assessmentId, decimal amount,string paymentMethod,string referenceNumber)
+        // CREATE CHARGES IF THEY DO NOT EXIST
+        private void EnsureAssessmentCharges(
+            SqliteConnection connection,
+            SqliteTransaction transaction,
+            int assessmentId)
         {
+            string checkSql = @"
+                SELECT COUNT(*)
+                FROM AssessmentCharges
+                WHERE AssessmentId = @AssessmentId;";
+
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = checkSql;
+                command.Parameters.AddWithValue("@AssessmentId", assessmentId);
+
+                if (Convert.ToInt32(command.ExecuteScalar()) > 0)
+                    return;
+            }
+
+            string assessmentSql = @"
+                SELECT
+                    a.TotalFees,
+                    a.Discount,
+                    sec.GradeLevel
+                FROM Assessments a
+                INNER JOIN Enrollments e
+                    ON a.EnrollmentId = e.EnrollmentId
+                INNER JOIN Sections sec
+                    ON e.SectionId = sec.SectionId
+                WHERE a.AssessmentId = @AssessmentId;";
+
+            decimal totalFees;
+            decimal discount;
+            string gradeLevel;
+
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = assessmentSql;
+                command.Parameters.AddWithValue("@AssessmentId", assessmentId);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    if (!reader.Read())
+                        throw new Exception("Assessment not found.");
+
+                    totalFees = Convert.ToDecimal(reader["TotalFees"]);
+                    discount = Convert.ToDecimal(reader["Discount"]);
+                    gradeLevel = reader["GradeLevel"].ToString();
+                }
+            }
+
+            decimal tuition = 20000m;
+            decimal mandatory = 3500m;
+
+            if (gradeLevel != "Grade 1" &&
+                gradeLevel != "Grade 2" &&
+                gradeLevel != "Grade 3" &&
+                gradeLevel != "Grade 4" &&
+                gradeLevel != "Grade 5" &&
+                gradeLevel != "Grade 6")
+            {
+                throw new Exception("Unsupported grade level.");
+            }
+
+            if (discount < 0 || discount > tuition ||
+                Math.Abs(totalFees - (tuition + mandatory - discount)) > 0.01m)
+            {
+                throw new Exception(
+                    "This older assessment does not match the current fee structure. " +
+                    "Please review it before recording a payment."
+                );
+            }
+
+            decimal discountPerQuarter = Math.Round(
+                discount / 4m, 2, MidpointRounding.AwayFromZero);
+
+            decimal q1Discount = discountPerQuarter;
+            decimal q2Discount = discountPerQuarter;
+            decimal q3Discount = discountPerQuarter;
+
+            decimal q4Discount =
+                discount - q1Discount - q2Discount - q3Discount;
+
+            InsertCharge(connection, transaction, assessmentId,
+                "Mandatory Fees", "Mandatory", 3500m);
+
+            InsertCharge(connection, transaction, assessmentId,
+                "Quarter 1", "Tuition", 5000m - q1Discount);
+
+            InsertCharge(connection, transaction, assessmentId,
+                "Quarter 2", "Tuition", 5000m - q2Discount);
+
+            InsertCharge(connection, transaction, assessmentId,
+                "Quarter 3", "Tuition", 5000m - q3Discount);
+
+            InsertCharge(connection, transaction, assessmentId,
+                "Quarter 4", "Tuition", 5000m - q4Discount);
+        }
+
+        // INSERT CHARGE
+        private void InsertCharge(
+            SqliteConnection connection,
+            SqliteTransaction transaction,
+            int assessmentId,
+            string chargeName,
+            string chargeType,
+            decimal finalAmount)
+        {
+            string sql = @"
+                INSERT INTO AssessmentCharges
+                (
+                    AssessmentId,
+                    ChargeName,
+                    ChargeType,
+                    OriginalAmount,
+                    DiscountAmount,
+                    FinalAmount
+                )
+                VALUES
+                (
+                    @AssessmentId,
+                    @ChargeName,
+                    @ChargeType,
+                    @OriginalAmount,
+                    @DiscountAmount,
+                    @FinalAmount
+                );";
+
+            decimal originalAmount =
+                chargeType == "Mandatory" ? 3500m : 5000m;
+
+            decimal discountAmount = originalAmount - finalAmount;
+
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = sql;
+
+                command.Parameters.AddWithValue("@AssessmentId", assessmentId);
+                command.Parameters.AddWithValue("@ChargeName", chargeName);
+                command.Parameters.AddWithValue("@ChargeType", chargeType);
+                command.Parameters.AddWithValue("@OriginalAmount", originalAmount);
+                command.Parameters.AddWithValue("@DiscountAmount", discountAmount);
+                command.Parameters.AddWithValue("@FinalAmount", finalAmount);
+
+                command.ExecuteNonQuery();
+            }
+        }
+
+        // GET TOTAL PAYMENTS FOR AN ASSESSMENT
+        private decimal GetTotalPaid(
+            SqliteConnection connection,
+            SqliteTransaction transaction,
+            int assessmentId)
+        {
+            string sql = @"
+                SELECT COALESCE(SUM(Amount), 0)
+                FROM Payments
+                WHERE AssessmentId = @AssessmentId;";
+
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = sql;
+                command.Parameters.AddWithValue("@AssessmentId", assessmentId);
+
+                return Convert.ToDecimal(command.ExecuteScalar());
+            }
+        }
+
+        // ALLOCATE ONE PAYMENT TO CHARGES IN ORDER
+        private void AllocatePayment(
+            SqliteConnection connection,
+            SqliteTransaction transaction,
+            int paymentId,
+            int assessmentId,
+            decimal paymentAmount)
+        {
+            string chargesSql = @"
+                SELECT
+                    c.ChargeId,
+                    c.FinalAmount,
+                    COALESCE(SUM(pa.Amount), 0) AS AllocatedAmount
+                FROM AssessmentCharges c
+                LEFT JOIN PaymentAllocations pa
+                    ON c.ChargeId = pa.ChargeId
+                WHERE c.AssessmentId = @AssessmentId
+                GROUP BY c.ChargeId, c.FinalAmount
+                ORDER BY
+                    CASE c.ChargeName
+                        WHEN 'Mandatory Fees' THEN 0
+                        WHEN 'Quarter 1' THEN 1
+                        WHEN 'Quarter 2' THEN 2
+                        WHEN 'Quarter 3' THEN 3
+                        WHEN 'Quarter 4' THEN 4
+                        ELSE 5
+                    END;";
+
+            var charges = new List<(int id, decimal remaining)>();
+
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = chargesSql;
+                command.Parameters.AddWithValue("@AssessmentId", assessmentId);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        int chargeId = reader.GetInt32(0);
+                        decimal finalAmount = Convert.ToDecimal(reader.GetValue(1));
+                        decimal allocated = Convert.ToDecimal(reader.GetValue(2));
+
+                        decimal remaining = finalAmount - allocated;
+
+                        if (remaining > 0)
+                            charges.Add((chargeId, remaining));
+                    }
+                }
+            }
+
+            decimal amountLeft = paymentAmount;
+
+            foreach (var charge in charges)
+            {
+                if (amountLeft <= 0)
+                    break;
+
+                decimal allocation = Math.Min(amountLeft, charge.remaining);
+
+                string insertSql = @"
+                    INSERT INTO PaymentAllocations
+                    (PaymentId, ChargeId, Amount)
+                    VALUES
+                    (@PaymentId, @ChargeId, @Amount);";
+
+                using (var command = connection.CreateCommand())
+                {
+                    command.Transaction = transaction;
+                    command.CommandText = insertSql;
+
+                    command.Parameters.AddWithValue("@PaymentId", paymentId);
+                    command.Parameters.AddWithValue("@ChargeId", charge.id);
+                    command.Parameters.AddWithValue("@Amount", allocation);
+
+                    command.ExecuteNonQuery();
+                }
+
+                amountLeft -= allocation;
+            }
+
+            if (amountLeft > 0.01m)
+            {
+                throw new Exception(
+                    "Payment exceeds the remaining assessment charges."
+                );
+            }
+        }
+
+        // ALLOCATE OLD PAYMENTS THAT HAVE NOT BEEN ALLOCATED YET
+        private void AllocatePreviousPayments(
+            SqliteConnection connection,
+            SqliteTransaction transaction,
+            int assessmentId)
+        {
+            string sql = @"
+                SELECT p.PaymentId, p.Amount
+                FROM Payments p
+                WHERE p.AssessmentId = @AssessmentId
+                  AND NOT EXISTS
+                  (
+                      SELECT 1
+                      FROM PaymentAllocations pa
+                      WHERE pa.PaymentId = p.PaymentId
+                  )
+                ORDER BY p.PaymentId;";
+
+            var previousPayments = new List<(int id, decimal amount)>();
+
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = sql;
+                command.Parameters.AddWithValue("@AssessmentId", assessmentId);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        previousPayments.Add((
+                            reader.GetInt32(0),
+                            Convert.ToDecimal(reader.GetValue(1))
+                        ));
+                    }
+                }
+            }
+
+            foreach (var payment in previousPayments)
+            {
+                AllocatePayment(
+                    connection,
+                    transaction,
+                    payment.id,
+                    assessmentId,
+                    payment.amount
+                );
+            }
+        }
+
+        // RECORD PAYMENT AND ALLOCATE IT
+        public int RecordPayment(
+            int assessmentId,
+            decimal amount,
+            string paymentMethod,
+            string referenceNumber)
+        {
+            if (amount <= 0)
+                throw new Exception("Payment amount must be greater than zero.");
+
+            if (string.IsNullOrWhiteSpace(paymentMethod))
+                throw new Exception("Please select a payment method.");
+
             using (var connection = _database.GetConnection())
             {
                 connection.Open();
 
-                string sql = @"
-                    INSERT INTO Payments
-                    (
-                        AssessmentId,
-                        Amount,
-                        PaymentMethod,
-                        ReferenceNumber
-                    )
-                    VALUES
-                    (
-                        @AssessmentId,
-                        @Amount,
-                        @PaymentMethod,
-                        @ReferenceNumber
-                    );";
-
-                using (var command = connection.CreateCommand())
+                using (var transaction = connection.BeginTransaction())
                 {
-                    command.CommandText = sql;
+                    try
+                    {
+                        decimal totalFees;
 
-                    command.Parameters.AddWithValue(
-                        "@AssessmentId",
-                        assessmentId
-                    );
+                        string assessmentSql = @"
+                            SELECT TotalFees
+                            FROM Assessments
+                            WHERE AssessmentId = @AssessmentId;";
 
-                    command.Parameters.AddWithValue(
-                        "@Amount",
-                        amount
-                    );
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = transaction;
+                            command.CommandText = assessmentSql;
+                            command.Parameters.AddWithValue("@AssessmentId", assessmentId);
 
-                    command.Parameters.AddWithValue(
-                        "@PaymentMethod",
-                        paymentMethod
-                    );
+                            object result = command.ExecuteScalar();
 
-                    command.Parameters.AddWithValue(
-                        "@ReferenceNumber",
-                        string.IsNullOrWhiteSpace(referenceNumber)
-                            ? (object)DBNull.Value
-                            : referenceNumber
-                    );
+                            if (result == null)
+                                throw new Exception("Assessment not found.");
 
-                    command.ExecuteNonQuery();
+                            totalFees = Convert.ToDecimal(result);
+                        }
 
+                        // CREATE CHARGES IF NEEDED
+                        EnsureAssessmentCharges(
+                            connection, transaction, assessmentId);
 
-                    return Convert.ToInt32(
-                        new SqliteCommand("SELECT last_insert_rowid();", connection)
-                            .ExecuteScalar());
+                        // BACKFILL PREVIOUS PAYMENTS
+                        AllocatePreviousPayments(
+                            connection, transaction, assessmentId);
+
+                        decimal totalPaid = GetTotalPaid(
+                            connection, transaction, assessmentId);
+
+                        decimal balance = totalFees - totalPaid;
+
+                        if (balance <= 0)
+                            throw new Exception("This assessment is already fully paid.");
+
+                        if (amount > balance)
+                            throw new Exception(
+                                "Payment cannot exceed the remaining balance of ₱" +
+                                balance.ToString("N2") + "."
+                            );
+
+                        if (amount < 1000m && amount != balance)
+                            throw new Exception(
+                                "Minimum payment is ₱1,000.00. " +
+                                "You may pay a smaller amount only when settling the exact remaining balance."
+                            );
+
+                        // INSERT PAYMENT
+                        string paymentSql = @"
+                            INSERT INTO Payments
+                            (
+                                AssessmentId,
+                                Amount,
+                                PaymentMethod,
+                                ReferenceNumber
+                            )
+                            VALUES
+                            (
+                                @AssessmentId,
+                                @Amount,
+                                @PaymentMethod,
+                                @ReferenceNumber
+                            );
+
+                            SELECT last_insert_rowid();";
+
+                        int paymentId;
+
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = transaction;
+                            command.CommandText = paymentSql;
+
+                            command.Parameters.AddWithValue(
+                                "@AssessmentId", assessmentId);
+
+                            command.Parameters.AddWithValue(
+                                "@Amount", amount);
+
+                            command.Parameters.AddWithValue(
+                                "@PaymentMethod", paymentMethod);
+
+                            command.Parameters.AddWithValue(
+                                "@ReferenceNumber",
+                                string.IsNullOrWhiteSpace(referenceNumber)
+                                    ? (object)DBNull.Value
+                                    : referenceNumber
+                            );
+
+                            paymentId = Convert.ToInt32(
+                                command.ExecuteScalar());
+                        }
+
+                        // ALLOCATE NEW PAYMENT
+                        AllocatePayment(
+                            connection,
+                            transaction,
+                            paymentId,
+                            assessmentId,
+                            amount
+                        );
+
+                        transaction.Commit();
+
+                        return paymentId;
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
                 }
             }
         }
 
-
+        // GET PAYMENT RECEIPT
         public PaymentReceipt GetPaymentReceipt(int paymentId)
         {
             using (var connection = _database.GetConnection())
@@ -116,50 +504,49 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string sql = @"
-            SELECT
-                p.PaymentId,
-                p.PaymentDate,
-                p.Amount,
-                p.PaymentMethod,
-                p.ReferenceNumber,
-                s.StudentId,
-                s.LRN,
-                s.LastName || ', ' || s.FirstName AS StudentName,
-                a.TotalFees,
+                    SELECT
+                        p.PaymentId,
+                        p.PaymentDate,
+                        p.Amount,
+                        p.PaymentMethod,
+                        p.ReferenceNumber,
+                        s.StudentId,
+                        s.LRN,
+                        s.LastName || ', ' || s.FirstName AS StudentName,
+                        a.TotalFees,
 
-                (
-                    COALESCE(a.TotalFees, 0)
-                    - COALESCE((
-                        SELECT SUM(previous.Amount)
-                        FROM Payments previous
-                        WHERE previous.AssessmentId = p.AssessmentId
-                          AND previous.PaymentId < p.PaymentId
-                    ), 0)
-                ) AS PreviousBalance,
+                        (
+                            COALESCE(a.TotalFees, 0)
+                            - COALESCE((
+                                SELECT SUM(previous.Amount)
+                                FROM Payments previous
+                                WHERE previous.AssessmentId = p.AssessmentId
+                                  AND previous.PaymentId < p.PaymentId
+                            ), 0)
+                        ) AS PreviousBalance,
 
-                (
-                    COALESCE(a.TotalFees, 0)
-                    - COALESCE((
-                        SELECT SUM(allPayments.Amount)
-                        FROM Payments allPayments
-                        WHERE allPayments.AssessmentId = p.AssessmentId
-                          AND allPayments.PaymentId <= p.PaymentId
-                    ), 0)
-                ) AS RemainingBalance
+                        (
+                            COALESCE(a.TotalFees, 0)
+                            - COALESCE((
+                                SELECT SUM(allPayments.Amount)
+                                FROM Payments allPayments
+                                WHERE allPayments.AssessmentId = p.AssessmentId
+                                  AND allPayments.PaymentId <= p.PaymentId
+                            ), 0)
+                        ) AS RemainingBalance
 
-            FROM Payments p
+                    FROM Payments p
 
-            INNER JOIN Assessments a
-                ON p.AssessmentId = a.AssessmentId
+                    INNER JOIN Assessments a
+                        ON p.AssessmentId = a.AssessmentId
 
-            INNER JOIN Enrollments e
-                ON a.EnrollmentId = e.EnrollmentId
+                    INNER JOIN Enrollments e
+                        ON a.EnrollmentId = e.EnrollmentId
 
-            INNER JOIN Students s
-                ON e.StudentId = s.StudentId
+                    INNER JOIN Students s
+                        ON e.StudentId = s.StudentId
 
-            WHERE p.PaymentId = @PaymentId;
-        ";
+                    WHERE p.PaymentId = @PaymentId;";
 
                 using (var command = connection.CreateCommand())
                 {
@@ -175,11 +562,8 @@ namespace BusinessLogic.Repository
                         {
                             PaymentId = Convert.ToInt32(reader["PaymentId"]),
                             PaymentDate = Convert.ToString(reader["PaymentDate"]),
-
                             Amount = Convert.ToDecimal(reader["Amount"]),
-
-                            PaymentMethod =
-                                Convert.ToString(reader["PaymentMethod"]),
+                            PaymentMethod = Convert.ToString(reader["PaymentMethod"]),
 
                             ReferenceNumber = reader.IsDBNull(4)
                                 ? ""
@@ -188,22 +572,16 @@ namespace BusinessLogic.Repository
                             StudentId = Convert.ToInt32(reader["StudentId"]),
                             LRN = Convert.ToString(reader["LRN"]),
                             StudentName = Convert.ToString(reader["StudentName"]),
-
-                            TotalAssessment =
-                                Convert.ToDecimal(reader["TotalFees"]),
-
-                            PreviousBalance =
-                                Convert.ToDecimal(reader["PreviousBalance"]),
-
-                            RemainingBalance =
-                                Convert.ToDecimal(reader["RemainingBalance"])
+                            TotalAssessment = Convert.ToDecimal(reader["TotalFees"]),
+                            PreviousBalance = Convert.ToDecimal(reader["PreviousBalance"]),
+                            RemainingBalance = Convert.ToDecimal(reader["RemainingBalance"])
                         };
                     }
                 }
             }
         }
 
-
+        // GET PAYMENT HISTORY
         public List<dynamic> GetPaymentHistory(string searchText = "")
         {
             var payments = new List<dynamic>();
@@ -213,46 +591,42 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string sql = @"
-            SELECT
-                p.PaymentId,
-                s.StudentId,
-                s.LRN,
-                s.LastName || ', ' || s.FirstName AS StudentName,
-                p.Amount,
-                p.PaymentMethod,
-                p.ReferenceNumber,
-                p.PaymentDate
-            FROM Payments p
+                    SELECT
+                        p.PaymentId,
+                        s.StudentId,
+                        s.LRN,
+                        s.LastName || ', ' || s.FirstName AS StudentName,
+                        p.Amount,
+                        p.PaymentMethod,
+                        p.ReferenceNumber,
+                        p.PaymentDate
+                    FROM Payments p
 
-            INNER JOIN Assessments a
-                ON p.AssessmentId = a.AssessmentId
+                    INNER JOIN Assessments a
+                        ON p.AssessmentId = a.AssessmentId
 
-            INNER JOIN Enrollments e
-                ON a.EnrollmentId = e.EnrollmentId
+                    INNER JOIN Enrollments e
+                        ON a.EnrollmentId = e.EnrollmentId
 
-            INNER JOIN Students s
-                ON e.StudentId = s.StudentId
+                    INNER JOIN Students s
+                        ON e.StudentId = s.StudentId
 
-            WHERE
-            @SearchText = ''
-                OR CAST(p.PaymentId AS TEXT) = @SearchText
-                OR CAST(s.StudentId AS TEXT) = @SearchText
-                OR s.LRN LIKE '%' || @SearchText || '%'
-                OR s.LastName LIKE '%' || @SearchText || '%'
-                OR s.FirstName LIKE '%' || @SearchText || '%'
-                OR (s.LastName || ', ' || s.FirstName)
-        LIKE '%' || @SearchText || '%'
+                    WHERE
+                        @SearchText = ''
+                        OR CAST(p.PaymentId AS TEXT) = @SearchText
+                        OR CAST(s.StudentId AS TEXT) = @SearchText
+                        OR s.LRN LIKE '%' || @SearchText || '%'
+                        OR s.LastName LIKE '%' || @SearchText || '%'
+                        OR s.FirstName LIKE '%' || @SearchText || '%'
+                        OR (s.LastName || ', ' || s.FirstName)
+                            LIKE '%' || @SearchText || '%'
 
-            ORDER BY p.PaymentDate DESC;";
+                    ORDER BY p.PaymentDate DESC;";
 
                 using (var command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-
-                    command.Parameters.AddWithValue(
-                        "@SearchText",
-                        searchText ?? ""
-                    );
+                    command.Parameters.AddWithValue("@SearchText", searchText ?? "");
 
                     using (var reader = command.ExecuteReader())
                     {
@@ -266,9 +640,11 @@ namespace BusinessLogic.Repository
                                 StudentName = reader.GetString(3),
                                 Amount = reader.GetDouble(4),
                                 PaymentMethod = reader.GetString(5),
+
                                 ReferenceNumber = reader.IsDBNull(6)
                                     ? ""
                                     : reader.GetString(6),
+
                                 PaymentDate = reader.GetString(7)
                             });
                         }
@@ -278,6 +654,8 @@ namespace BusinessLogic.Repository
 
             return payments;
         }
+
+        // GET COLLECTIONS TODAY
         public decimal GetCollectionsToday()
         {
             using (var connection = _database.GetConnection())
@@ -285,11 +663,10 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string sql = @"
-            SELECT COALESCE(SUM(Amount), 0)
-            FROM Payments
-            WHERE date(PaymentDate, 'localtime') =
-                  date('now', 'localtime');
-        ";
+                    SELECT COALESCE(SUM(Amount), 0)
+                    FROM Payments
+                    WHERE date(PaymentDate, 'localtime') =
+                          date('now', 'localtime');";
 
                 using (var command = connection.CreateCommand())
                 {

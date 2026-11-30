@@ -30,7 +30,6 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(PaymentHistoryReceipts));
             this.panel1 = new System.Windows.Forms.Panel();
-            this.panel2 = new System.Windows.Forms.Panel();
             this.btnStudentInformationReport = new System.Windows.Forms.Button();
             this.btnPaymentHistoryReceipst = new System.Windows.Forms.Button();
             this.btnSearchStudentAccount = new System.Windows.Forms.Button();
@@ -56,8 +55,8 @@
             // 
             // panel1
             // 
+            this.panel1.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.panel1.BackColor = System.Drawing.Color.Navy;
-            this.panel1.Controls.Add(this.panel2);
             this.panel1.Controls.Add(this.btnStudentInformationReport);
             this.panel1.Controls.Add(this.btnPaymentHistoryReceipst);
             this.panel1.Controls.Add(this.btnSearchStudentAccount);
@@ -65,24 +64,21 @@
             this.panel1.Controls.Add(this.label3);
             this.panel1.Controls.Add(this.label2);
             this.panel1.Controls.Add(this.btnHome);
-            this.panel1.Location = new System.Drawing.Point(3, 1);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Left;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
+            this.panel1.Margin = new System.Windows.Forms.Padding(2);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(261, 720);
+            this.panel1.Size = new System.Drawing.Size(225, 696);
             this.panel1.TabIndex = 9;
-            // 
-            // panel2
-            // 
-            this.panel2.Location = new System.Drawing.Point(264, 0);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(1055, 56);
-            this.panel2.TabIndex = 23;
             // 
             // btnStudentInformationReport
             // 
+            this.btnStudentInformationReport.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.btnStudentInformationReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnStudentInformationReport.Location = new System.Drawing.Point(12, 385);
+            this.btnStudentInformationReport.Location = new System.Drawing.Point(9, 389);
+            this.btnStudentInformationReport.Margin = new System.Windows.Forms.Padding(2);
             this.btnStudentInformationReport.Name = "btnStudentInformationReport";
-            this.btnStudentInformationReport.Size = new System.Drawing.Size(237, 42);
+            this.btnStudentInformationReport.Size = new System.Drawing.Size(202, 47);
             this.btnStudentInformationReport.TabIndex = 15;
             this.btnStudentInformationReport.Text = "Student Information Report";
             this.btnStudentInformationReport.UseVisualStyleBackColor = true;
@@ -90,10 +86,12 @@
             // 
             // btnPaymentHistoryReceipst
             // 
+            this.btnPaymentHistoryReceipst.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.btnPaymentHistoryReceipst.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPaymentHistoryReceipst.Location = new System.Drawing.Point(12, 318);
+            this.btnPaymentHistoryReceipst.Location = new System.Drawing.Point(9, 317);
+            this.btnPaymentHistoryReceipst.Margin = new System.Windows.Forms.Padding(2);
             this.btnPaymentHistoryReceipst.Name = "btnPaymentHistoryReceipst";
-            this.btnPaymentHistoryReceipst.Size = new System.Drawing.Size(237, 42);
+            this.btnPaymentHistoryReceipst.Size = new System.Drawing.Size(202, 47);
             this.btnPaymentHistoryReceipst.TabIndex = 15;
             this.btnPaymentHistoryReceipst.Text = "Payment History Receipts";
             this.btnPaymentHistoryReceipst.UseVisualStyleBackColor = true;
@@ -101,10 +99,12 @@
             // 
             // btnSearchStudentAccount
             // 
+            this.btnSearchStudentAccount.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.btnSearchStudentAccount.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSearchStudentAccount.Location = new System.Drawing.Point(12, 259);
+            this.btnSearchStudentAccount.Location = new System.Drawing.Point(9, 243);
+            this.btnSearchStudentAccount.Margin = new System.Windows.Forms.Padding(2);
             this.btnSearchStudentAccount.Name = "btnSearchStudentAccount";
-            this.btnSearchStudentAccount.Size = new System.Drawing.Size(237, 42);
+            this.btnSearchStudentAccount.Size = new System.Drawing.Size(202, 47);
             this.btnSearchStudentAccount.TabIndex = 15;
             this.btnSearchStudentAccount.Text = "Search Student Account";
             this.btnSearchStudentAccount.UseVisualStyleBackColor = true;
@@ -112,10 +112,12 @@
             // 
             // btnSectionManagement
             // 
+            this.btnSectionManagement.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.btnSectionManagement.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSectionManagement.Location = new System.Drawing.Point(12, 198);
+            this.btnSectionManagement.Location = new System.Drawing.Point(9, 173);
+            this.btnSectionManagement.Margin = new System.Windows.Forms.Padding(2);
             this.btnSectionManagement.Name = "btnSectionManagement";
-            this.btnSectionManagement.Size = new System.Drawing.Size(237, 42);
+            this.btnSectionManagement.Size = new System.Drawing.Size(202, 47);
             this.btnSectionManagement.TabIndex = 17;
             this.btnSectionManagement.Text = "Section Management";
             this.btnSectionManagement.UseVisualStyleBackColor = true;
@@ -126,9 +128,10 @@
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 16.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label3.ForeColor = System.Drawing.Color.White;
-            this.label3.Location = new System.Drawing.Point(53, 59);
+            this.label3.Location = new System.Drawing.Point(40, 48);
+            this.label3.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(136, 32);
+            this.label3.Size = new System.Drawing.Size(109, 26);
             this.label3.TabIndex = 16;
             this.label3.Text = "SYSTEM";
             // 
@@ -137,18 +140,21 @@
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 16.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label2.ForeColor = System.Drawing.Color.White;
-            this.label2.Location = new System.Drawing.Point(25, 27);
+            this.label2.Location = new System.Drawing.Point(19, 22);
+            this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(216, 32);
+            this.label2.Size = new System.Drawing.Size(171, 26);
             this.label2.TabIndex = 15;
             this.label2.Text = "ENROLLMENT";
             // 
             // btnHome
             // 
+            this.btnHome.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.btnHome.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnHome.Location = new System.Drawing.Point(12, 138);
+            this.btnHome.Location = new System.Drawing.Point(9, 105);
+            this.btnHome.Margin = new System.Windows.Forms.Padding(2);
             this.btnHome.Name = "btnHome";
-            this.btnHome.Size = new System.Drawing.Size(237, 42);
+            this.btnHome.Size = new System.Drawing.Size(202, 47);
             this.btnHome.TabIndex = 8;
             this.btnHome.Text = "Home";
             this.btnHome.UseVisualStyleBackColor = true;
@@ -156,22 +162,28 @@
             // 
             // panel3
             // 
+            this.panel3.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.panel3.BackColor = System.Drawing.SystemColors.ButtonFace;
             this.panel3.Controls.Add(this.buttonLogOut);
             this.panel3.Controls.Add(this.label1);
-            this.panel3.Location = new System.Drawing.Point(270, 1);
+            this.panel3.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel3.Location = new System.Drawing.Point(225, 0);
+            this.panel3.Margin = new System.Windows.Forms.Padding(2);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(1052, 59);
+            this.panel3.Size = new System.Drawing.Size(1255, 61);
             this.panel3.TabIndex = 25;
             // 
             // buttonLogOut
             // 
+            this.buttonLogOut.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.buttonLogOut.BackColor = System.Drawing.Color.Red;
+            this.buttonLogOut.Dock = System.Windows.Forms.DockStyle.Right;
             this.buttonLogOut.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.buttonLogOut.ForeColor = System.Drawing.Color.Black;
-            this.buttonLogOut.Location = new System.Drawing.Point(890, 11);
+            this.buttonLogOut.Location = new System.Drawing.Point(1143, 0);
+            this.buttonLogOut.Margin = new System.Windows.Forms.Padding(2);
             this.buttonLogOut.Name = "buttonLogOut";
-            this.buttonLogOut.Size = new System.Drawing.Size(150, 42);
+            this.buttonLogOut.Size = new System.Drawing.Size(112, 61);
             this.buttonLogOut.TabIndex = 18;
             this.buttonLogOut.Text = "Log out";
             this.buttonLogOut.UseVisualStyleBackColor = false;
@@ -180,21 +192,23 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(8, 22);
+            this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.Location = new System.Drawing.Point(6, 18);
+            this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(259, 20);
+            this.label1.Size = new System.Drawing.Size(320, 25);
             this.label1.TabIndex = 14;
             this.label1.Text = "System Administrator | Admin";
             // 
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 16.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label4.ForeColor = System.Drawing.Color.Black;
-            this.label4.Location = new System.Drawing.Point(276, 74);
+            this.label4.Location = new System.Drawing.Point(265, 75);
+            this.label4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(363, 32);
+            this.label4.Size = new System.Drawing.Size(247, 24);
             this.label4.TabIndex = 26;
             this.label4.Text = "Payment History Receipts";
             // 
@@ -202,27 +216,31 @@
             // 
             this.lblTransactionID.AutoSize = true;
             this.lblTransactionID.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTransactionID.Location = new System.Drawing.Point(279, 124);
+            this.lblTransactionID.Location = new System.Drawing.Point(267, 116);
+            this.lblTransactionID.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblTransactionID.Name = "lblTransactionID";
-            this.lblTransactionID.Size = new System.Drawing.Size(277, 18);
+            this.lblTransactionID.Size = new System.Drawing.Size(229, 15);
             this.lblTransactionID.TabIndex = 27;
             this.lblTransactionID.Text = "Transaction ID ,Student ID, LRN or name";
             // 
             // txtSearchTransaction
             // 
             this.txtSearchTransaction.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtSearchTransaction.Location = new System.Drawing.Point(282, 147);
+            this.txtSearchTransaction.Location = new System.Drawing.Point(270, 134);
+            this.txtSearchTransaction.Margin = new System.Windows.Forms.Padding(2);
             this.txtSearchTransaction.Name = "txtSearchTransaction";
-            this.txtSearchTransaction.Size = new System.Drawing.Size(379, 27);
+            this.txtSearchTransaction.Size = new System.Drawing.Size(285, 23);
             this.txtSearchTransaction.TabIndex = 32;
             // 
             // btnSearch
             // 
+            this.btnSearch.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.btnSearch.BackColor = System.Drawing.Color.DodgerBlue;
             this.btnSearch.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSearch.Location = new System.Drawing.Point(676, 139);
+            this.btnSearch.Location = new System.Drawing.Point(572, 123);
+            this.btnSearch.Margin = new System.Windows.Forms.Padding(2);
             this.btnSearch.Name = "btnSearch";
-            this.btnSearch.Size = new System.Drawing.Size(123, 42);
+            this.btnSearch.Size = new System.Drawing.Size(92, 34);
             this.btnSearch.TabIndex = 33;
             this.btnSearch.Text = "Search";
             this.btnSearch.UseVisualStyleBackColor = false;
@@ -230,11 +248,14 @@
             // 
             // btnViewPrintReceipts
             // 
+            this.btnViewPrintReceipts.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnViewPrintReceipts.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.btnViewPrintReceipts.BackColor = System.Drawing.Color.LimeGreen;
             this.btnViewPrintReceipts.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnViewPrintReceipts.Location = new System.Drawing.Point(282, 631);
+            this.btnViewPrintReceipts.Location = new System.Drawing.Point(270, 613);
+            this.btnViewPrintReceipts.Margin = new System.Windows.Forms.Padding(2);
             this.btnViewPrintReceipts.Name = "btnViewPrintReceipts";
-            this.btnViewPrintReceipts.Size = new System.Drawing.Size(255, 43);
+            this.btnViewPrintReceipts.Size = new System.Drawing.Size(191, 35);
             this.btnViewPrintReceipts.TabIndex = 36;
             this.btnViewPrintReceipts.Text = "View / Print Receipts";
             this.btnViewPrintReceipts.UseVisualStyleBackColor = false;
@@ -242,12 +263,16 @@
             // 
             // dgvPaymentHistory
             // 
+            this.dgvPaymentHistory.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvPaymentHistory.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvPaymentHistory.Location = new System.Drawing.Point(282, 199);
+            this.dgvPaymentHistory.Location = new System.Drawing.Point(270, 177);
+            this.dgvPaymentHistory.Margin = new System.Windows.Forms.Padding(2);
             this.dgvPaymentHistory.Name = "dgvPaymentHistory";
             this.dgvPaymentHistory.RowHeadersWidth = 51;
             this.dgvPaymentHistory.RowTemplate.Height = 24;
-            this.dgvPaymentHistory.Size = new System.Drawing.Size(946, 403);
+            this.dgvPaymentHistory.Size = new System.Drawing.Size(1171, 414);
             this.dgvPaymentHistory.TabIndex = 37;
             // 
             // printDocument1
@@ -267,10 +292,10 @@
             // 
             // PaymentHistoryReceipts
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.ClientSize = new System.Drawing.Size(1319, 719);
+            this.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.ClientSize = new System.Drawing.Size(1480, 696);
             this.Controls.Add(this.dgvPaymentHistory);
             this.Controls.Add(this.btnViewPrintReceipts);
             this.Controls.Add(this.btnSearch);
@@ -279,9 +304,10 @@
             this.Controls.Add(this.label4);
             this.Controls.Add(this.panel3);
             this.Controls.Add(this.panel1);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "PaymentHistoryReceipts";
             this.Text = "PaymentHistoryReceipts";
-            this.Load += new System.EventHandler(this.PaymentHistoryReceipts_Load_1);
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             this.panel3.ResumeLayout(false);
@@ -295,7 +321,6 @@
         #endregion
 
         private System.Windows.Forms.Panel panel1;
-        private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.Button btnStudentInformationReport;
         private System.Windows.Forms.Button btnPaymentHistoryReceipst;
         private System.Windows.Forms.Button btnSearchStudentAccount;

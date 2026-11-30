@@ -61,9 +61,25 @@
             this.dgvStudents = new System.Windows.Forms.DataGridView();
             this.printDocument1 = new System.Drawing.Printing.PrintDocument();
             this.printPreviewDialog1 = new System.Windows.Forms.PrintPreviewDialog();
+            this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.groupBox2 = new System.Windows.Forms.GroupBox();
+            this.label24 = new System.Windows.Forms.Label();
+            this.lblAllocationTotal = new System.Windows.Forms.Label();
+            this.lblQuarter4Applied = new System.Windows.Forms.Label();
+            this.lblQuarter3Applied = new System.Windows.Forms.Label();
+            this.lblQuarter2Applied = new System.Windows.Forms.Label();
+            this.lblQuarter1Applied = new System.Windows.Forms.Label();
+            this.lblMandatoryApplied = new System.Windows.Forms.Label();
+            this.label17 = new System.Windows.Forms.Label();
+            this.label15 = new System.Windows.Forms.Label();
+            this.label11 = new System.Windows.Forms.Label();
+            this.label9 = new System.Windows.Forms.Label();
+            this.label7 = new System.Windows.Forms.Label();
             this.panel2.SuspendLayout();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvStudents)).BeginInit();
+            this.groupBox1.SuspendLayout();
+            this.groupBox2.SuspendLayout();
             this.SuspendLayout();
             // 
             // panel2
@@ -114,7 +130,7 @@
             this.panel1.Location = new System.Drawing.Point(-3, 0);
             this.panel1.Margin = new System.Windows.Forms.Padding(4);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(267, 720);
+            this.panel1.Size = new System.Drawing.Size(267, 758);
             this.panel1.TabIndex = 4;
             // 
             // btnPaymentHistory
@@ -228,7 +244,7 @@
             // lblStudentValue
             // 
             this.lblStudentValue.AutoSize = true;
-            this.lblStudentValue.Location = new System.Drawing.Point(292, 533);
+            this.lblStudentValue.Location = new System.Drawing.Point(332, 379);
             this.lblStudentValue.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblStudentValue.Name = "lblStudentValue";
             this.lblStudentValue.Size = new System.Drawing.Size(44, 16);
@@ -238,7 +254,7 @@
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(289, 503);
+            this.label6.Location = new System.Drawing.Point(324, 351);
             this.label6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(52, 16);
@@ -248,7 +264,7 @@
             // lblTotalAssessmentValue
             // 
             this.lblTotalAssessmentValue.AutoSize = true;
-            this.lblTotalAssessmentValue.Location = new System.Drawing.Point(620, 533);
+            this.lblTotalAssessmentValue.Location = new System.Drawing.Point(637, 379);
             this.lblTotalAssessmentValue.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblTotalAssessmentValue.Name = "lblTotalAssessmentValue";
             this.lblTotalAssessmentValue.Size = new System.Drawing.Size(44, 16);
@@ -258,7 +274,7 @@
             // label8
             // 
             this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(616, 502);
+            this.label8.Location = new System.Drawing.Point(620, 351);
             this.label8.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(115, 16);
@@ -268,7 +284,7 @@
             // lblTotalPaidValue
             // 
             this.lblTotalPaidValue.AutoSize = true;
-            this.lblTotalPaidValue.Location = new System.Drawing.Point(872, 533);
+            this.lblTotalPaidValue.Location = new System.Drawing.Point(831, 379);
             this.lblTotalPaidValue.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblTotalPaidValue.Name = "lblTotalPaidValue";
             this.lblTotalPaidValue.Size = new System.Drawing.Size(51, 16);
@@ -278,7 +294,7 @@
             // label10
             // 
             this.label10.AutoSize = true;
-            this.label10.Location = new System.Drawing.Point(869, 502);
+            this.label10.Location = new System.Drawing.Point(831, 351);
             this.label10.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(69, 16);
@@ -288,7 +304,7 @@
             // lblRemainingBalanceValue
             // 
             this.lblRemainingBalanceValue.AutoSize = true;
-            this.lblRemainingBalanceValue.Location = new System.Drawing.Point(1037, 533);
+            this.lblRemainingBalanceValue.Location = new System.Drawing.Point(1015, 379);
             this.lblRemainingBalanceValue.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblRemainingBalanceValue.Name = "lblRemainingBalanceValue";
             this.lblRemainingBalanceValue.Size = new System.Drawing.Size(51, 16);
@@ -298,7 +314,7 @@
             // label14
             // 
             this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(1037, 502);
+            this.label14.Location = new System.Drawing.Point(1007, 351);
             this.label14.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label14.Name = "label14";
             this.label14.Size = new System.Drawing.Size(125, 16);
@@ -307,10 +323,10 @@
             // 
             // txtPaymentAmount
             // 
-            this.txtPaymentAmount.Location = new System.Drawing.Point(293, 618);
+            this.txtPaymentAmount.Location = new System.Drawing.Point(33, 69);
             this.txtPaymentAmount.Margin = new System.Windows.Forms.Padding(4);
             this.txtPaymentAmount.Name = "txtPaymentAmount";
-            this.txtPaymentAmount.Size = new System.Drawing.Size(220, 22);
+            this.txtPaymentAmount.Size = new System.Drawing.Size(212, 22);
             this.txtPaymentAmount.TabIndex = 21;
             // 
             // cmbPaymentScheme
@@ -319,7 +335,7 @@
             this.cmbPaymentScheme.Items.AddRange(new object[] {
             "Full",
             "Installment"});
-            this.cmbPaymentScheme.Location = new System.Drawing.Point(544, 617);
+            this.cmbPaymentScheme.Location = new System.Drawing.Point(33, 128);
             this.cmbPaymentScheme.Margin = new System.Windows.Forms.Padding(4);
             this.cmbPaymentScheme.Name = "cmbPaymentScheme";
             this.cmbPaymentScheme.Size = new System.Drawing.Size(212, 24);
@@ -327,16 +343,17 @@
             // 
             // txtReferenceNotes
             // 
-            this.txtReferenceNotes.Location = new System.Drawing.Point(791, 618);
+            this.txtReferenceNotes.Location = new System.Drawing.Point(33, 200);
             this.txtReferenceNotes.Margin = new System.Windows.Forms.Padding(4);
+            this.txtReferenceNotes.Multiline = true;
             this.txtReferenceNotes.Name = "txtReferenceNotes";
-            this.txtReferenceNotes.Size = new System.Drawing.Size(333, 22);
+            this.txtReferenceNotes.Size = new System.Drawing.Size(212, 58);
             this.txtReferenceNotes.TabIndex = 23;
             // 
             // btnRecordPayment
             // 
             this.btnRecordPayment.BackColor = System.Drawing.Color.LawnGreen;
-            this.btnRecordPayment.Location = new System.Drawing.Point(296, 671);
+            this.btnRecordPayment.Location = new System.Drawing.Point(322, 725);
             this.btnRecordPayment.Margin = new System.Windows.Forms.Padding(4);
             this.btnRecordPayment.Name = "btnRecordPayment";
             this.btnRecordPayment.Size = new System.Drawing.Size(169, 33);
@@ -348,7 +365,7 @@
             // label12
             // 
             this.label12.AutoSize = true;
-            this.label12.Location = new System.Drawing.Point(293, 598);
+            this.label12.Location = new System.Drawing.Point(17, 49);
             this.label12.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label12.Name = "label12";
             this.label12.Size = new System.Drawing.Size(108, 16);
@@ -358,17 +375,17 @@
             // label13
             // 
             this.label13.AutoSize = true;
-            this.label13.Location = new System.Drawing.Point(540, 597);
+            this.label13.Location = new System.Drawing.Point(17, 108);
             this.label13.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(113, 16);
+            this.label13.Size = new System.Drawing.Size(108, 16);
             this.label13.TabIndex = 26;
-            this.label13.Text = "Payment Scheme";
+            this.label13.Text = "Payment Method";
             // 
             // label16
             // 
             this.label16.AutoSize = true;
-            this.label16.Location = new System.Drawing.Point(787, 597);
+            this.label16.Location = new System.Drawing.Point(17, 180);
             this.label16.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label16.Name = "label16";
             this.label16.Size = new System.Drawing.Size(109, 16);
@@ -378,11 +395,11 @@
             // dgvStudents
             // 
             this.dgvStudents.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvStudents.Location = new System.Drawing.Point(302, 208);
+            this.dgvStudents.Location = new System.Drawing.Point(302, 189);
             this.dgvStudents.Name = "dgvStudents";
             this.dgvStudents.RowHeadersWidth = 51;
             this.dgvStudents.RowTemplate.Height = 24;
-            this.dgvStudents.Size = new System.Drawing.Size(968, 271);
+            this.dgvStudents.Size = new System.Drawing.Size(968, 139);
             this.dgvStudents.TabIndex = 28;
             this.dgvStudents.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvStudents_CellClick);
             // 
@@ -400,21 +417,174 @@
             this.printPreviewDialog1.Name = "printPreviewDialog1";
             this.printPreviewDialog1.Visible = false;
             // 
+            // groupBox1
+            // 
+            this.groupBox1.Controls.Add(this.label12);
+            this.groupBox1.Controls.Add(this.txtPaymentAmount);
+            this.groupBox1.Controls.Add(this.label13);
+            this.groupBox1.Controls.Add(this.cmbPaymentScheme);
+            this.groupBox1.Controls.Add(this.label16);
+            this.groupBox1.Controls.Add(this.txtReferenceNotes);
+            this.groupBox1.Location = new System.Drawing.Point(998, 415);
+            this.groupBox1.Name = "groupBox1";
+            this.groupBox1.Size = new System.Drawing.Size(272, 303);
+            this.groupBox1.TabIndex = 29;
+            this.groupBox1.TabStop = false;
+            this.groupBox1.Text = "Payment Details";
+            // 
+            // groupBox2
+            // 
+            this.groupBox2.Controls.Add(this.label24);
+            this.groupBox2.Controls.Add(this.lblAllocationTotal);
+            this.groupBox2.Controls.Add(this.lblQuarter4Applied);
+            this.groupBox2.Controls.Add(this.lblQuarter3Applied);
+            this.groupBox2.Controls.Add(this.lblQuarter2Applied);
+            this.groupBox2.Controls.Add(this.lblQuarter1Applied);
+            this.groupBox2.Controls.Add(this.lblMandatoryApplied);
+            this.groupBox2.Controls.Add(this.label17);
+            this.groupBox2.Controls.Add(this.label15);
+            this.groupBox2.Controls.Add(this.label11);
+            this.groupBox2.Controls.Add(this.label9);
+            this.groupBox2.Controls.Add(this.label7);
+            this.groupBox2.Location = new System.Drawing.Point(314, 415);
+            this.groupBox2.Name = "groupBox2";
+            this.groupBox2.Size = new System.Drawing.Size(625, 303);
+            this.groupBox2.TabIndex = 30;
+            this.groupBox2.TabStop = false;
+            this.groupBox2.Text = "Payment Allocation";
+            // 
+            // label24
+            // 
+            this.label24.AutoSize = true;
+            this.label24.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label24.Location = new System.Drawing.Point(30, 261);
+            this.label24.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label24.Name = "label24";
+            this.label24.Size = new System.Drawing.Size(113, 16);
+            this.label24.TabIndex = 37;
+            this.label24.Text = "Total Allocated";
+            // 
+            // lblAllocationTotal
+            // 
+            this.lblAllocationTotal.AutoSize = true;
+            this.lblAllocationTotal.Location = new System.Drawing.Point(463, 261);
+            this.lblAllocationTotal.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblAllocationTotal.Name = "lblAllocationTotal";
+            this.lblAllocationTotal.Size = new System.Drawing.Size(15, 16);
+            this.lblAllocationTotal.TabIndex = 36;
+            this.lblAllocationTotal.Text = "--";
+            // 
+            // lblQuarter4Applied
+            // 
+            this.lblQuarter4Applied.AutoSize = true;
+            this.lblQuarter4Applied.Location = new System.Drawing.Point(463, 212);
+            this.lblQuarter4Applied.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblQuarter4Applied.Name = "lblQuarter4Applied";
+            this.lblQuarter4Applied.Size = new System.Drawing.Size(15, 16);
+            this.lblQuarter4Applied.TabIndex = 35;
+            this.lblQuarter4Applied.Text = "--";
+            // 
+            // lblQuarter3Applied
+            // 
+            this.lblQuarter3Applied.AutoSize = true;
+            this.lblQuarter3Applied.Location = new System.Drawing.Point(463, 166);
+            this.lblQuarter3Applied.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblQuarter3Applied.Name = "lblQuarter3Applied";
+            this.lblQuarter3Applied.Size = new System.Drawing.Size(15, 16);
+            this.lblQuarter3Applied.TabIndex = 34;
+            this.lblQuarter3Applied.Text = "--";
+            // 
+            // lblQuarter2Applied
+            // 
+            this.lblQuarter2Applied.AutoSize = true;
+            this.lblQuarter2Applied.Location = new System.Drawing.Point(463, 118);
+            this.lblQuarter2Applied.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblQuarter2Applied.Name = "lblQuarter2Applied";
+            this.lblQuarter2Applied.Size = new System.Drawing.Size(15, 16);
+            this.lblQuarter2Applied.TabIndex = 33;
+            this.lblQuarter2Applied.Text = "--";
+            // 
+            // lblQuarter1Applied
+            // 
+            this.lblQuarter1Applied.AutoSize = true;
+            this.lblQuarter1Applied.Location = new System.Drawing.Point(463, 75);
+            this.lblQuarter1Applied.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblQuarter1Applied.Name = "lblQuarter1Applied";
+            this.lblQuarter1Applied.Size = new System.Drawing.Size(15, 16);
+            this.lblQuarter1Applied.TabIndex = 32;
+            this.lblQuarter1Applied.Text = "--";
+            // 
+            // lblMandatoryApplied
+            // 
+            this.lblMandatoryApplied.AutoSize = true;
+            this.lblMandatoryApplied.Location = new System.Drawing.Point(463, 38);
+            this.lblMandatoryApplied.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblMandatoryApplied.Name = "lblMandatoryApplied";
+            this.lblMandatoryApplied.Size = new System.Drawing.Size(15, 16);
+            this.lblMandatoryApplied.TabIndex = 31;
+            this.lblMandatoryApplied.Text = "--";
+            // 
+            // label17
+            // 
+            this.label17.AutoSize = true;
+            this.label17.Location = new System.Drawing.Point(50, 118);
+            this.label17.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label17.Name = "label17";
+            this.label17.Size = new System.Drawing.Size(61, 16);
+            this.label17.TabIndex = 30;
+            this.label17.Text = "Quarter 2";
+            // 
+            // label15
+            // 
+            this.label15.AutoSize = true;
+            this.label15.Location = new System.Drawing.Point(50, 166);
+            this.label15.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label15.Name = "label15";
+            this.label15.Size = new System.Drawing.Size(61, 16);
+            this.label15.TabIndex = 29;
+            this.label15.Text = "Quarter 3";
+            // 
+            // label11
+            // 
+            this.label11.AutoSize = true;
+            this.label11.Location = new System.Drawing.Point(50, 212);
+            this.label11.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label11.Name = "label11";
+            this.label11.Size = new System.Drawing.Size(61, 16);
+            this.label11.TabIndex = 28;
+            this.label11.Text = "Quarter 4";
+            // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Location = new System.Drawing.Point(50, 75);
+            this.label9.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(61, 16);
+            this.label9.TabIndex = 27;
+            this.label9.Text = "Quarter 1";
+            // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(30, 38);
+            this.label7.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(105, 16);
+            this.label7.TabIndex = 26;
+            this.label7.Text = "Mandatory Fees";
+            // 
             // CashierCashieringPayment
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1319, 719);
-            this.Controls.Add(this.dgvStudents);
-            this.Controls.Add(this.label16);
-            this.Controls.Add(this.label13);
-            this.Controls.Add(this.label12);
-            this.Controls.Add(this.btnRecordPayment);
-            this.Controls.Add(this.txtReferenceNotes);
-            this.Controls.Add(this.cmbPaymentScheme);
-            this.Controls.Add(this.txtPaymentAmount);
+            this.ClientSize = new System.Drawing.Size(1319, 755);
+            this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.lblRemainingBalanceValue);
+            this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.label14);
+            this.Controls.Add(this.dgvStudents);
+            this.Controls.Add(this.btnRecordPayment);
             this.Controls.Add(this.lblTotalPaidValue);
             this.Controls.Add(this.label10);
             this.Controls.Add(this.lblTotalAssessmentValue);
@@ -435,6 +605,10 @@
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvStudents)).EndInit();
+            this.groupBox1.ResumeLayout(false);
+            this.groupBox1.PerformLayout();
+            this.groupBox2.ResumeLayout(false);
+            this.groupBox2.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -474,5 +648,19 @@
         private System.Windows.Forms.DataGridView dgvStudents;
         private System.Drawing.Printing.PrintDocument printDocument1;
         private System.Windows.Forms.PrintPreviewDialog printPreviewDialog1;
+        private System.Windows.Forms.GroupBox groupBox1;
+        private System.Windows.Forms.GroupBox groupBox2;
+        private System.Windows.Forms.Label label17;
+        private System.Windows.Forms.Label label15;
+        private System.Windows.Forms.Label label11;
+        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.Label label7;
+        private System.Windows.Forms.Label label24;
+        private System.Windows.Forms.Label lblAllocationTotal;
+        private System.Windows.Forms.Label lblQuarter4Applied;
+        private System.Windows.Forms.Label lblQuarter3Applied;
+        private System.Windows.Forms.Label lblQuarter2Applied;
+        private System.Windows.Forms.Label lblQuarter1Applied;
+        private System.Windows.Forms.Label lblMandatoryApplied;
     }
 }

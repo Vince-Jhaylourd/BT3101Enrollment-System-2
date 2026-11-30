@@ -153,5 +153,10 @@ namespace UI
 
             DisplayStudentDetails();
         }
+
+        private void SearchStudentAccountADMIN_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

@@ -31,11 +31,9 @@ namespace BusinessLogic
             {
                 connection.Open();
 
-                string createTablesSql = @"
-
+                string sql = @"
                 PRAGMA foreign_keys = ON;
 
-                -- USERS TABLE
                 CREATE TABLE IF NOT EXISTS Users
                 (
                     UserId INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,7 +50,6 @@ namespace BusinessLogic
                     ('cashier', '12345', 'Cashier');
 
 
-                -- STUDENTS TABLE
                 CREATE TABLE IF NOT EXISTS Students
                 (
                     StudentId INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -69,14 +66,15 @@ namespace BusinessLogic
                     DateOfBirth TEXT NOT NULL,
                     ContactNo TEXT NOT NULL,
                     GuardianName TEXT NOT NULL,
-                    Relationship TEXT NOT NULL,
+                    Relationship TEXT NOT NULL DEFAULT '',
                     GuardianContact TEXT NOT NULL,
                     Address TEXT NULL,
-
+                    StudentType TEXT NOT NULL DEFAULT 'New Student',
+                    PreviousSchool TEXT NULL,
+                    PreviousSchoolYear TEXT NULL,
                     HasBirthCertificate INTEGER NOT NULL DEFAULT 0,
                     HasGoodMoral INTEGER NOT NULL DEFAULT 0,
                     HasForm138 INTEGER NOT NULL DEFAULT 0,
-
                     IsDeleted INTEGER NOT NULL DEFAULT 0,
                     CreatedAt TEXT NOT NULL DEFAULT (datetime('now'))
                 );
@@ -86,7 +84,6 @@ namespace BusinessLogic
                 WHERE IsDeleted = 0;
 
 
-                -- SECTIONS TABLE
                 CREATE TABLE IF NOT EXISTS Sections
                 (
                     SectionId INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -95,35 +92,27 @@ namespace BusinessLogic
                     SchoolYear TEXT NOT NULL,
                     Capacity INTEGER NOT NULL DEFAULT 40,
                     IsActive INTEGER NOT NULL DEFAULT 1,
-
                     UNIQUE (SectionName, GradeLevel, SchoolYear)
                 );
 
 
-                -- SAMPLE SECTIONS
                 INSERT OR IGNORE INTO Sections
                     (SectionName, GradeLevel, SchoolYear)
                 VALUES
                     ('Section A', 'Grade 1', '2026-2027'),
                     ('Section B', 'Grade 1', '2026-2027'),
-
                     ('Section C', 'Grade 2', '2026-2027'),
                     ('Section D', 'Grade 2', '2026-2027'),
-
                     ('Section E', 'Grade 3', '2026-2027'),
                     ('Section F', 'Grade 3', '2026-2027'),
-
                     ('Section G', 'Grade 4', '2026-2027'),
                     ('Section H', 'Grade 4', '2026-2027'),
-
                     ('Section I', 'Grade 5', '2026-2027'),
                     ('Section J', 'Grade 5', '2026-2027'),
-
                     ('Section K', 'Grade 6', '2026-2027'),
                     ('Section L', 'Grade 6', '2026-2027');
 
 
-                -- ENROLLMENTS TABLE
                 CREATE TABLE IF NOT EXISTS Enrollments
                 (
                     EnrollmentId INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -143,7 +132,6 @@ namespace BusinessLogic
                 );
 
 
-                -- ASSESSMENTS TABLE
                 CREATE TABLE IF NOT EXISTS Assessments
                 (
                     AssessmentId INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -160,7 +148,6 @@ namespace BusinessLogic
                 );
 
 
-                -- PAYMENTS TABLE
                 CREATE TABLE IF NOT EXISTS Payments
                 (
                     PaymentId INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -177,6 +164,48 @@ namespace BusinessLogic
                 );
 
 
+                -- ASSESSMENT CHARGES
+                CREATE TABLE IF NOT EXISTS AssessmentCharges
+                (
+                    ChargeId INTEGER PRIMARY KEY AUTOINCREMENT,
+                    AssessmentId INTEGER NOT NULL,
+                    ChargeName TEXT NOT NULL,
+                    ChargeType TEXT NOT NULL,
+                    OriginalAmount REAL NOT NULL,
+                    DiscountAmount REAL NOT NULL DEFAULT 0,
+                    FinalAmount REAL NOT NULL,
+                    CreatedAt TEXT NOT NULL DEFAULT (datetime('now')),
+
+                    FOREIGN KEY (AssessmentId)
+                        REFERENCES Assessments(AssessmentId),
+
+                    UNIQUE (AssessmentId, ChargeName),
+
+                    CHECK (OriginalAmount >= 0),
+                    CHECK (DiscountAmount >= 0),
+                    CHECK (FinalAmount >= 0)
+                );
+
+
+                -- PAYMENT ALLOCATIONS
+                CREATE TABLE IF NOT EXISTS PaymentAllocations
+                (
+                    AllocationId INTEGER PRIMARY KEY AUTOINCREMENT,
+                    PaymentId INTEGER NOT NULL,
+                    ChargeId INTEGER NOT NULL,
+                    Amount REAL NOT NULL,
+                    AllocationDate TEXT NOT NULL DEFAULT (datetime('now')),
+
+                    FOREIGN KEY (PaymentId)
+                        REFERENCES Payments(PaymentId),
+
+                    FOREIGN KEY (ChargeId)
+                        REFERENCES AssessmentCharges(ChargeId),
+
+                    CHECK (Amount > 0)
+                );
+
+
                 -- INDEXES
                 CREATE INDEX IF NOT EXISTS IX_Enrollments_Student
                 ON Enrollments(StudentId);
@@ -184,92 +213,95 @@ namespace BusinessLogic
                 CREATE INDEX IF NOT EXISTS IX_Payments_Date
                 ON Payments(PaymentDate);
 
+                CREATE INDEX IF NOT EXISTS IX_Payments_Assessment
+                ON Payments(AssessmentId);
+
+                CREATE INDEX IF NOT EXISTS IX_Charges_Assessment
+                ON AssessmentCharges(AssessmentId);
+
+                CREATE INDEX IF NOT EXISTS IX_Allocations_Payment
+                ON PaymentAllocations(PaymentId);
+
+                CREATE INDEX IF NOT EXISTS IX_Allocations_Charge
+                ON PaymentAllocations(ChargeId);
                 ";
 
                 using (var command = connection.CreateCommand())
                 {
-                    command.CommandText = createTablesSql;
+                    command.CommandText = sql;
                     command.ExecuteNonQuery();
                 }
 
-
-                // CHECK SECTIONS CAPACITY COLUMN
-                EnsureColumnExists(
-                    connection,
-                    "Sections",
-                    "Capacity",
-                    "INTEGER NOT NULL DEFAULT 40"
-                );
-
-
-                // CHECK STUDENTS RELATIONSHIP COLUMN
-                EnsureColumnExists(
-                    connection,
-                    "Students",
-                    "Relationship",
-                    "TEXT NOT NULL DEFAULT ''"
-                );
-
-
-                // CHECK STUDENT DOCUMENT COLUMNS
-                EnsureColumnExists(
-                    connection,
-                    "Students",
-                    "HasBirthCertificate",
-                    "INTEGER NOT NULL DEFAULT 0"
-                );
+                // EXISTING DATABASE MIGRATIONS
 
                 EnsureColumnExists(
-                    connection,
-                    "Students",
-                    "HasGoodMoral",
-                    "INTEGER NOT NULL DEFAULT 0"
-                );
+                    connection, "Students",
+                    "Relationship", "TEXT NOT NULL DEFAULT ''");
 
                 EnsureColumnExists(
-                    connection,
-                    "Students",
-                    "HasForm138",
-                    "INTEGER NOT NULL DEFAULT 0"
-                );
+                    connection, "Students",
+                    "StudentType", "TEXT NOT NULL DEFAULT 'New Student'");
+
+                EnsureColumnExists(
+                    connection, "Students",
+                    "PreviousSchool", "TEXT NULL");
+
+                EnsureColumnExists(
+                    connection, "Students",
+                    "PreviousSchoolYear", "TEXT NULL");
+
+                EnsureColumnExists(
+                    connection, "Students",
+                    "HasBirthCertificate", "INTEGER NOT NULL DEFAULT 0");
+
+                EnsureColumnExists(
+                    connection, "Students",
+                    "HasGoodMoral", "INTEGER NOT NULL DEFAULT 0");
+
+                EnsureColumnExists(
+                    connection, "Students",
+                    "HasForm138", "INTEGER NOT NULL DEFAULT 0");
+
+                EnsureColumnExists(
+                    connection, "Sections",
+                    "Capacity", "INTEGER NOT NULL DEFAULT 40");
             }
         }
 
-        // CHECK IF A COLUMN EXISTS
         private void EnsureColumnExists(
             SqliteConnection connection,
             string tableName,
             string columnName,
             string columnDefinition)
         {
-            bool columnExists = false;
+            bool exists = false;
 
-            using (var checkCommand = connection.CreateCommand())
+            using (var command = connection.CreateCommand())
             {
-                checkCommand.CommandText =
+                command.CommandText =
                     $"PRAGMA table_info({tableName});";
 
-                using (var reader = checkCommand.ExecuteReader())
+                using (var reader = command.ExecuteReader())
                 {
                     while (reader.Read())
                     {
                         if (reader["name"].ToString() == columnName)
                         {
-                            columnExists = true;
+                            exists = true;
                             break;
                         }
                     }
                 }
             }
 
-            if (!columnExists)
+            if (!exists)
             {
-                using (var alterCommand = connection.CreateCommand())
+                using (var command = connection.CreateCommand())
                 {
-                    alterCommand.CommandText =
+                    command.CommandText =
                         $"ALTER TABLE {tableName} ADD COLUMN {columnName} {columnDefinition};";
 
-                    alterCommand.ExecuteNonQuery();
+                    command.ExecuteNonQuery();
                 }
             }
         }
