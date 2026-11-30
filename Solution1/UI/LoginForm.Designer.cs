@@ -41,6 +41,7 @@
             this.label5 = new System.Windows.Forms.Label();
             this.pictureBox2 = new System.Windows.Forms.PictureBox();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.lnkForgetPassword = new System.Windows.Forms.LinkLabel();
             this.panel2.SuspendLayout();
             this.panel3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).BeginInit();
@@ -187,12 +188,24 @@
             this.pictureBox1.TabIndex = 7;
             this.pictureBox1.TabStop = false;
             // 
+            // lnkForgetPassword
+            // 
+            this.lnkForgetPassword.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.lnkForgetPassword.AutoSize = true;
+            this.lnkForgetPassword.Location = new System.Drawing.Point(644, 472);
+            this.lnkForgetPassword.Name = "lnkForgetPassword";
+            this.lnkForgetPassword.Size = new System.Drawing.Size(116, 16);
+            this.lnkForgetPassword.TabIndex = 10;
+            this.lnkForgetPassword.TabStop = true;
+            this.lnkForgetPassword.Text = "\tForgot Password?";
+            // 
             // LoginForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.GradientInactiveCaption;
             this.ClientSize = new System.Drawing.Size(1478, 688);
+            this.Controls.Add(this.lnkForgetPassword);
             this.Controls.Add(this.pictureBox2);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.label5);
@@ -233,5 +246,6 @@
         private System.Windows.Forms.Button btnLogin;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.LinkLabel lnkForgetPassword;
     }
 }
