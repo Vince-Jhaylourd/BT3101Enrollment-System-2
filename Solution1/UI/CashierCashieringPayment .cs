@@ -477,6 +477,31 @@ namespace UI
             return new string(' ', spaces) + text;
         }
 
+        // GET DISPLAY NAME FOR EACH CHARGE
+        private string GetChargeDisplayName(string chargeName)
+        {
+            switch (chargeName)
+            {
+                case "Mandatory Fees":
+                    return "Mandatory Fees";
+
+                case "Quarter 1":
+                    return "Quarter 1 Tuition";
+
+                case "Quarter 2":
+                    return "Quarter 2 Tuition";
+
+                case "Quarter 3":
+                    return "Quarter 3 Tuition";
+
+                case "Quarter 4":
+                    return "Quarter 4 Tuition";
+
+                default:
+                    return chargeName;
+            }
+        }
+
         // PRINT OFFICIAL RECEIPT
         private void printDocument1_PrintPage(
             object sender,
@@ -488,64 +513,124 @@ namespace UI
                 return;
             }
 
-            using (Font receiptFont = new Font("Consolas", 10))
+            using (Font font = new Font("Consolas", 9))
+            using (Font boldFont = new Font("Consolas", 9, FontStyle.Bold))
+            using (Font titleFont = new Font("Consolas", 13, FontStyle.Bold))
             {
                 float x = e.MarginBounds.Left;
                 float y = e.MarginBounds.Top;
+                float lineHeight = font.GetHeight(e.Graphics) + 5;
 
-                float lineHeight =
-                    receiptFont.GetHeight(e.Graphics) + 5;
-
-                string separator = new string('=', 46);
+                string separator = new string('=', 48);
 
                 string receiptNumber =
                     "OR-" + DateTime.Now.Year + "-" +
                     receiptData.PaymentId.ToString("D6");
 
-                string[] receiptLines =
-                {
-                    separator,
-                    CenterText("OFFICIAL RECEIPT", 46),
-                    CenterText("Enrollment System - Cashier", 46),
-                    separator,
-                    "",
-                    "Receipt No.: " + receiptNumber,
-                    "Date: " + receiptData.PaymentDate,
-                    "Student ID: " + receiptData.StudentId,
-                    "Student Name: " + receiptData.StudentName,
-                    "",
-                    separator,
-                    "Previous Balance:    " +
-                        receiptData.PreviousBalance.ToString("N2"),
-                    "Amount Paid:         " +
-                        receiptData.Amount.ToString("N2"),
-                    "Payment Method:      " +
-                        receiptData.PaymentMethod,
-                    "Remaining Balance:   " +
-                        receiptData.RemainingBalance.ToString("N2"),
-                    separator,
-                    "Reference Notes:",
-                    string.IsNullOrWhiteSpace(receiptData.ReferenceNumber)
-                        ? "N/A"
-                        : receiptData.ReferenceNumber,
-                    "",
-                    separator,
-                    CenterText("Thank you!", 46),
-                    separator
-                };
-
-                foreach (string line in receiptLines)
+                Action<string, Font> printLine = (text, selectedFont) =>
                 {
                     e.Graphics.DrawString(
-                        line,
-                        receiptFont,
+                        text,
+                        selectedFont,
                         Brushes.Black,
                         x,
                         y
                     );
 
                     y += lineHeight;
+                };
+
+                // RECEIPT HEADER
+                printLine(separator, font);
+                printLine(CenterText("OFFICIAL RECEIPT", 48), titleFont);
+                printLine(CenterText("ENROLLMENT SYSTEM", 48), boldFont);
+                printLine(CenterText("CASHIER'S COPY", 48), font);
+                printLine(separator, font);
+
+                // STUDENT INFORMATION
+                printLine("", font);
+                printLine("STUDENT INFORMATION", boldFont);
+                printLine("Student Name : " + receiptData.StudentName, font);
+                printLine("Student ID   : " + receiptData.StudentId, font);
+                printLine("LRN          : " + receiptData.LRN, font);
+                printLine("Payment Date : " + receiptData.PaymentDate, font);
+
+                // PAYMENT DETAILS
+                printLine("", font);
+                printLine(separator, font);
+                printLine("PAYMENT DETAILS", boldFont);
+                printLine(separator, font);
+
+                printLine("Receipt No.       : " + receiptNumber, font);
+
+                printLine(
+                    "Previous Balance  : PHP " +
+                    receiptData.PreviousBalance.ToString("N2"),
+                    font
+                );
+
+                printLine(
+                    "Amount Received   : PHP " +
+                    receiptData.Amount.ToString("N2"),
+                    boldFont
+                );
+
+                printLine(
+                    "Payment Method    : " +
+                    receiptData.PaymentMethod,
+                    font
+                );
+
+                // PAYMENT ALLOCATION
+                printLine("", font);
+                printLine(separator, font);
+                printLine("PAYMENT ALLOCATION", boldFont);
+                printLine(separator, font);
+
+                decimal totalAllocated = 0;
+
+                if (receiptData.Allocations != null)
+                {
+                    foreach (var allocation in receiptData.Allocations)
+                    {
+                        // Do not display unpaid or zero-amount charges.
+                        if (allocation == null ||
+                            allocation.AppliedAmount <= 0)
+                        {
+                            continue;
+                        }
+
+                        string chargeName =
+                            GetChargeDisplayName(allocation.ChargeName);
+
+                        string appliedAmount =
+                            allocation.AppliedAmount.ToString("N2");
+
+                        printLine(
+                            chargeName + " : PHP " + appliedAmount,
+                            font
+                        );
+
+                        totalAllocated += allocation.AppliedAmount;
+                    }
                 }
+
+                printLine(separator, font);
+
+                printLine(
+                    "TOTAL AMOUNT RECEIVED: PHP " +
+                    receiptData.Amount.ToString("N2"),
+                    boldFont
+                );
+
+                printLine("", font);
+                printLine(separator, font);
+                printLine(CenterText("Thank you!", 48), boldFont);
+                printLine(
+                    CenterText("Please keep this receipt for your records.", 48),
+                    font
+                );
+                printLine(separator, font);
             }
 
             e.HasMorePages = false;
