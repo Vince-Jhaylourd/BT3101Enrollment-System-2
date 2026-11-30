@@ -217,9 +217,10 @@
             this.dgvPaymentHistory.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
+            this.dgvPaymentHistory.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvPaymentHistory.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvPaymentHistory.Location = new System.Drawing.Point(244, 165);
-            this.dgvPaymentHistory.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.dgvPaymentHistory.Margin = new System.Windows.Forms.Padding(2);
             this.dgvPaymentHistory.Name = "dgvPaymentHistory";
             this.dgvPaymentHistory.RowHeadersWidth = 51;
             this.dgvPaymentHistory.RowTemplate.Height = 24;
