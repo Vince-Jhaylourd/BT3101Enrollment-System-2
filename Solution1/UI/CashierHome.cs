@@ -26,7 +26,7 @@ namespace UI
             LoadDashboard();
         }
 
-        private void LoadDashboard()
+        private void LoadDashboard ()
         {
             try
             {
