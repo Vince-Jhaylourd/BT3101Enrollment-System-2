@@ -26,7 +26,22 @@ namespace UI
         public CashierCashieringPayment()
         {
             InitializeComponent();
+
+            // PAYMENT METHODS
+            cmbPaymentScheme.DropDownStyle =
+                ComboBoxStyle.DropDownList;
+
+            cmbPaymentScheme.Items.Clear();
+            cmbPaymentScheme.Items.Add("Cash");
+            cmbPaymentScheme.Items.Add("GCash");
+            cmbPaymentScheme.Items.Add("Maya");
+            cmbPaymentScheme.Items.Add("Bank Transfer");
+
+            cmbPaymentScheme.SelectedIndex = -1;
+
             LoadStudents();
+            ResetAllocationLabels();
+            ResetChargeStatusLabels();
         }
 
         private void LoadStudents()
@@ -43,14 +58,18 @@ namespace UI
 
         private void btnSearchStudent_Click(object sender, EventArgs e)
         {
-            CashierSearchStudent searchForm = new CashierSearchStudent();
+            CashierSearchStudent searchForm =
+                new CashierSearchStudent();
+
             searchForm.Show();
             this.Hide();
         }
 
         private void btnPaymentHistory_Click(object sender, EventArgs e)
         {
-            CashierPaymentHistory historyForm = new CashierPaymentHistory();
+            CashierPaymentHistory historyForm =
+                new CashierPaymentHistory();
+
             historyForm.Show();
             this.Hide();
         }
@@ -75,10 +94,14 @@ namespace UI
                 _studentRepository.Search(searchText);
 
             selectedStudentId = 0;
+
             lblStudentValue.Text = "";
             lblTotalAssessmentValue.Text = "₱0.00";
             lblTotalPaidValue.Text = "₱0.00";
             lblRemainingBalanceValue.Text = "₱0.00";
+
+            ResetAllocationLabels();
+            ResetChargeStatusLabels();
         }
 
         private void dgvStudents_CellClick(
@@ -104,6 +127,8 @@ namespace UI
                 lastName + ", " + firstName;
 
             RefreshStudentAccount();
+            UpdateChargeStatusLabels();
+            UpdatePaymentAllocationPreview();
         }
 
         private void btnRecordPayment_Click(object sender, EventArgs e)
@@ -116,8 +141,9 @@ namespace UI
 
             decimal amount;
 
-            if (!decimal.TryParse(txtPaymentAmount.Text.Trim(), out amount)
-                || amount <= 0)
+            if (!decimal.TryParse(
+                txtPaymentAmount.Text.Trim(),
+                out amount) || amount <= 0)
             {
                 MessageBox.Show(
                     "Please enter a valid payment amount.",
@@ -135,7 +161,9 @@ namespace UI
             }
 
             StudentAccount account =
-                _assessmentRepository.GetStudentAccount(selectedStudentId);
+                _assessmentRepository.GetStudentAccount(
+                    selectedStudentId
+                );
 
             if (account == null)
             {
@@ -171,10 +199,8 @@ namespace UI
                 return;
             }
 
-            // MINIMUM PAYMENT VALIDATION
-            // A payment below ₱1,000 is allowed only when
-            // it settles the exact remaining balance.
-
+            // Minimum payment: ₱1,000.
+            // Exact final settlement below ₱1,000 is allowed.
             if (amount < 1000m && amount != remainingBalance)
             {
                 MessageBox.Show(
@@ -189,7 +215,9 @@ namespace UI
             }
 
             int assessmentId =
-                _paymentRepository.GetAssessmentId(selectedStudentId);
+                _paymentRepository.GetAssessmentId(
+                    selectedStudentId
+                );
 
             if (assessmentId == 0)
             {
@@ -231,10 +259,13 @@ namespace UI
                 );
 
                 RefreshStudentAccount();
+                UpdateChargeStatusLabels();
 
                 txtPaymentAmount.Clear();
                 txtReferenceNotes.Clear();
                 cmbPaymentScheme.SelectedIndex = -1;
+
+                ResetAllocationLabels();
 
                 DialogResult receiptResult = MessageBox.Show(
                     "Payment recorded. Would you like to open the official receipt?",
@@ -246,7 +277,9 @@ namespace UI
                 if (receiptResult == DialogResult.Yes)
                 {
                     receiptData =
-                        _paymentRepository.GetPaymentReceipt(currentPaymentId);
+                        _paymentRepository.GetPaymentReceipt(
+                            currentPaymentId
+                        );
 
                     if (receiptData != null)
                     {
@@ -279,7 +312,9 @@ namespace UI
                 return;
 
             StudentAccount account =
-                _assessmentRepository.GetStudentAccount(selectedStudentId);
+                _assessmentRepository.GetStudentAccount(
+                    selectedStudentId
+                );
 
             if (account != null)
             {
@@ -294,18 +329,199 @@ namespace UI
             }
         }
 
-        // CENTER TEXT FUNCTION
-        private string CenterText(string text, int width)
+        // RESET ALLOCATION AMOUNTS
+        private void ResetAllocationLabels()
         {
-            if (text.Length >= width)
-                return text;
-
-            int spaces = (width - text.Length) / 2;
-
-            return new string(' ', spaces) + text;
+            lblMandatoryApplied.Text = "₱0.00";
+            lblQuarter1Applied.Text = "₱0.00";
+            lblQuarter2Applied.Text = "₱0.00";
+            lblQuarter3Applied.Text = "₱0.00";
+            lblQuarter4Applied.Text = "₱0.00";
+            lblAllocationTotal.Text = "₱0.00";
         }
 
-        // PRINT OFFICIAL RECEIPT
+        // RESET PAYMENT STATUSES
+        private void ResetChargeStatusLabels()
+        {
+            lblMandatoryStatus.Text = "UNPAID";
+            lblQuarter1Status.Text = "UNPAID";
+            lblQuarter2Status.Text = "UNPAID";
+            lblQuarter3Status.Text = "UNPAID";
+            lblQuarter4Status.Text = "UNPAID";
+        }
+
+        // UPDATE ACTUAL PAYMENT STATUSES
+        private void UpdateChargeStatusLabels()
+        {
+            ResetChargeStatusLabels();
+
+            if (selectedStudentId <= 0)
+                return;
+
+            try
+            {
+                int assessmentId =
+                    _paymentRepository.GetAssessmentId(
+                        selectedStudentId
+                    );
+
+                if (assessmentId <= 0)
+                    return;
+
+                var statuses =
+                    _paymentRepository.GetChargePaymentStatuses(
+                        assessmentId
+                    );
+
+                foreach (var item in statuses)
+                {
+                    switch (item.Key)
+                    {
+                        case "Mandatory Fees":
+                            lblMandatoryStatus.Text = item.Value;
+                            break;
+
+                        case "Quarter 1":
+                            lblQuarter1Status.Text = item.Value;
+                            break;
+
+                        case "Quarter 2":
+                            lblQuarter2Status.Text = item.Value;
+                            break;
+
+                        case "Quarter 3":
+                            lblQuarter3Status.Text = item.Value;
+                            break;
+
+                        case "Quarter 4":
+                            lblQuarter4Status.Text = item.Value;
+                            break;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    "Charge Status Error: " + ex.Message
+                );
+            }
+        }
+
+        // AUTOMATIC PAYMENT ALLOCATION PREVIEW
+        private void UpdatePaymentAllocationPreview()
+        {
+            ResetAllocationLabels();
+
+            if (selectedStudentId <= 0)
+                return;
+
+            decimal paymentAmount;
+
+            if (!decimal.TryParse(
+                txtPaymentAmount.Text.Trim(),
+                out paymentAmount))
+                return;
+
+            if (paymentAmount <= 0)
+                return;
+
+            try
+            {
+                int assessmentId =
+                    _paymentRepository.GetAssessmentId(
+                        selectedStudentId
+                    );
+
+                if (assessmentId <= 0)
+                    return;
+
+                var allocations =
+                    _paymentRepository.GetPaymentAllocationPreview(
+                        assessmentId,
+                        paymentAmount
+                    );
+
+                decimal totalAllocated = 0;
+
+                foreach (var allocation in allocations)
+                {
+                    switch (allocation.ChargeName)
+                    {
+                        case "Mandatory Fees":
+                            lblMandatoryApplied.Text =
+                                "₱" + allocation.AppliedAmount.ToString("N2");
+                            break;
+
+                        case "Quarter 1":
+                            lblQuarter1Applied.Text =
+                                "₱" + allocation.AppliedAmount.ToString("N2");
+                            break;
+
+                        case "Quarter 2":
+                            lblQuarter2Applied.Text =
+                                "₱" + allocation.AppliedAmount.ToString("N2");
+                            break;
+
+                        case "Quarter 3":
+                            lblQuarter3Applied.Text =
+                                "₱" + allocation.AppliedAmount.ToString("N2");
+                            break;
+
+                        case "Quarter 4":
+                            lblQuarter4Applied.Text =
+                                "₱" + allocation.AppliedAmount.ToString("N2");
+                            break;
+                    }
+
+                    totalAllocated += allocation.AppliedAmount;
+                }
+
+                lblAllocationTotal.Text =
+                    "₱" + totalAllocated.ToString("N2");
+            }
+            catch (Exception ex)
+            {
+                ResetAllocationLabels();
+
+                System.Diagnostics.Debug.WriteLine(
+                    "Allocation Preview Error: " + ex.Message
+                );
+            }
+        }
+
+        private void txtPaymentAmount_TextChanged(
+            object sender,
+            EventArgs e)
+        {
+            UpdatePaymentAllocationPreview();
+        }
+
+        // GET DISPLAY NAME FOR EACH CHARGE
+        private string GetChargeDisplayName(string chargeName)
+        {
+            switch (chargeName)
+            {
+                case "Mandatory Fees":
+                    return "Mandatory Fees";
+
+                case "Quarter 1":
+                    return "Quarter 1 Tuition";
+
+                case "Quarter 2":
+                    return "Quarter 2 Tuition";
+
+                case "Quarter 3":
+                    return "Quarter 3 Tuition";
+
+                case "Quarter 4":
+                    return "Quarter 4 Tuition";
+
+                default:
+                    return chargeName;
+            }
+        }
+
+        // PRINT OFFICIAL RECEIPT - UPDATED DESIGN
         private void printDocument1_PrintPage(
             object sender,
             PrintPageEventArgs e)
@@ -316,68 +532,385 @@ namespace UI
                 return;
             }
 
-            using (Font receiptFont = new Font("Consolas", 10))
+            Graphics g = e.Graphics;
+
+            using (Font normalFont = new Font("Arial", 9))
+            using (Font boldFont = new Font(
+                "Arial", 9, FontStyle.Bold))
+            using (Font titleFont = new Font(
+                "Arial", 15, FontStyle.Bold))
+            using (Font schoolFont = new Font(
+                "Arial", 11, FontStyle.Bold))
+            using (Pen borderPen = new Pen(Color.Gray, 0.8f))
+            using (StringFormat center = new StringFormat())
+            using (StringFormat right = new StringFormat())
             {
-                float x = e.MarginBounds.Left;
+                center.Alignment = StringAlignment.Center;
+                right.Alignment = StringAlignment.Far;
+
+                float left = e.MarginBounds.Left;
+                float width = e.MarginBounds.Width;
                 float y = e.MarginBounds.Top;
 
-                float lineHeight =
-                    receiptFont.GetHeight(e.Graphics) + 5;
+                float rightEdge = left + width;
 
-                string separator = new string('=', 46);
+                // HEADER
+                g.DrawString(
+                    "OFFICIAL RECEIPT",
+                    titleFont,
+                    Brushes.Black,
+                    new RectangleF(left, y, width, 25),
+                    center
+                );
+
+                y += 30;
+
+                g.DrawString(
+                    "ENROLLMENT SYSTEM",
+                    schoolFont,
+                    Brushes.Black,
+                    new RectangleF(left, y, width, 22),
+                    center
+                );
+
+                y += 22;
+
+                g.DrawString(
+                    "CASHIER'S COPY",
+                    normalFont,
+                    Brushes.Black,
+                    new RectangleF(left, y, width, 20),
+                    center
+                );
+
+                y += 30;
+
+                g.DrawLine(borderPen, left, y, rightEdge, y);
+                y += 15;
+
+                // STUDENT INFORMATION
+                g.DrawString(
+                    "Student Information",
+                    boldFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
+
+                y += 22;
+
+                g.DrawString(
+                    "Student Name: " + receiptData.StudentName,
+                    normalFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
+
+                y += 21;
+
+                g.DrawString(
+                    "Student ID: " + receiptData.StudentId,
+                    normalFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
+
+                y += 21;
+
+                g.DrawString(
+                    "LRN: " + receiptData.LRN,
+                    normalFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
+
+                y += 21;
+
+                g.DrawString(
+                    "Payment Date: " + receiptData.PaymentDate,
+                    normalFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
+
+                y += 18;
+
+                g.DrawLine(borderPen, left, y, rightEdge, y);
+                y += 15;
+
+                // PAYMENT DETAILS
+                g.DrawString(
+                    "Payment Details",
+                    boldFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
+
+                y += 22;
 
                 string receiptNumber =
                     "OR-" + DateTime.Now.Year + "-" +
                     receiptData.PaymentId.ToString("D6");
 
-                string[] receiptLines =
-                {
-                    separator,
-                    CenterText("OFFICIAL RECEIPT", 46),
-                    CenterText("Enrollment System - Cashier", 46),
-                    separator,
-                    "",
+                g.DrawString(
                     "Receipt No.: " + receiptNumber,
-                    "Date: " + receiptData.PaymentDate,
-                    "Student ID: " + receiptData.StudentId,
-                    "Student Name: " + receiptData.StudentName,
-                    "",
-                    separator,
-                    "Previous Balance:    " +
-                        receiptData.PreviousBalance.ToString("N2"),
-                    "Amount Paid:         " +
-                        receiptData.Amount.ToString("N2"),
-                    "Payment Method:      " +
-                        receiptData.PaymentMethod,
-                    "Remaining Balance:   " +
-                        receiptData.RemainingBalance.ToString("N2"),
-                    separator,
-                    "Reference Notes:",
-                    string.IsNullOrWhiteSpace(receiptData.ReferenceNumber)
-                        ? "N/A"
-                        : receiptData.ReferenceNumber,
-                    "",
-                    separator,
-                    CenterText("Thank you!", 46),
-                    separator
-                };
+                    normalFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
 
-                foreach (string line in receiptLines)
+                y += 21;
+
+                g.DrawString(
+                    "Previous Balance: PHP " +
+                    receiptData.PreviousBalance.ToString("N2"),
+                    normalFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
+
+                y += 21;
+
+                g.DrawString(
+                    "Amount Received: PHP " +
+                    receiptData.Amount.ToString("N2"),
+                    normalFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
+
+                y += 21;
+
+                g.DrawString(
+                    "Payment Method: " + receiptData.PaymentMethod,
+                    normalFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
+
+                y += 18;
+
+                g.DrawLine(borderPen, left, y, rightEdge, y);
+                y += 15;
+
+                // PAYMENT ALLOCATION TITLE
+                g.DrawString(
+                    "Payment Allocation",
+                    boldFont,
+                    Brushes.Black,
+                    left,
+                    y
+                );
+
+                y += 22;
+
+                // TABLE DIMENSIONS
+                float tableX = left;
+                float tableWidth = width;
+                float descriptionWidth = tableWidth * 0.65f;
+                float amountWidth = tableWidth - descriptionWidth;
+                float rowHeight = 24;
+
+                // TABLE HEADER
+                RectangleF headerRect = new RectangleF(
+                    tableX,
+                    y,
+                    tableWidth,
+                    rowHeight
+                );
+
+                g.DrawRectangle(
+                    borderPen,
+                    headerRect.X,
+                    headerRect.Y,
+                    headerRect.Width,
+                    headerRect.Height
+                );
+
+                g.DrawString(
+                    "Charge Description",
+                    boldFont,
+                    Brushes.Black,
+                    new RectangleF(
+                        tableX + 6,
+                        y + 4,
+                        descriptionWidth - 10,
+                        rowHeight
+                    )
+                );
+
+                g.DrawString(
+                    "Amount Paid",
+                    boldFont,
+                    Brushes.Black,
+                    new RectangleF(
+                        tableX + descriptionWidth + 6,
+                        y + 4,
+                        amountWidth - 12,
+                        rowHeight
+                    )
+                );
+
+                g.DrawLine(
+                    borderPen,
+                    tableX + descriptionWidth,
+                    y,
+                    tableX + descriptionWidth,
+                    y + rowHeight
+                );
+
+                y += rowHeight;
+
+                // ALLOCATION ROWS
+                if (receiptData.Allocations != null)
                 {
-                    e.Graphics.DrawString(
-                        line,
-                        receiptFont,
-                        Brushes.Black,
-                        x,
-                        y
-                    );
+                    foreach (var allocation in receiptData.Allocations)
+                    {
+                        if (allocation == null ||
+                            allocation.AppliedAmount <= 0)
+                        {
+                            continue;
+                        }
 
-                    y += lineHeight;
+                        RectangleF rowRect = new RectangleF(
+                            tableX,
+                            y,
+                            tableWidth,
+                            rowHeight
+                        );
+
+                        g.DrawRectangle(
+                            borderPen,
+                            rowRect.X,
+                            rowRect.Y,
+                            rowRect.Width,
+                            rowRect.Height
+                        );
+
+                        g.DrawString(
+                            GetChargeDisplayName(
+                                allocation.ChargeName
+                            ),
+                            normalFont,
+                            Brushes.Black,
+                            new RectangleF(
+                                tableX + 6,
+                                y + 4,
+                                descriptionWidth - 10,
+                                rowHeight
+                            )
+                        );
+
+                        g.DrawString(
+                            "PHP " +
+                            allocation.AppliedAmount.ToString("N2"),
+                            normalFont,
+                            Brushes.Black,
+                            new RectangleF(
+                                tableX + descriptionWidth + 6,
+                                y + 4,
+                                amountWidth - 12,
+                                rowHeight
+                            ),
+                            right
+                        );
+
+                        g.DrawLine(
+                            borderPen,
+                            tableX + descriptionWidth,
+                            y,
+                            tableX + descriptionWidth,
+                            y + rowHeight
+                        );
+
+                        y += rowHeight;
+                    }
                 }
+
+                // TOTAL ROW
+                RectangleF totalRect = new RectangleF(
+                    tableX,
+                    y,
+                    tableWidth,
+                    rowHeight
+                );
+
+                g.DrawRectangle(
+                    borderPen,
+                    totalRect.X,
+                    totalRect.Y,
+                    totalRect.Width,
+                    totalRect.Height
+                );
+
+                g.DrawString(
+                    "TOTAL AMOUNT RECEIVED:",
+                    boldFont,
+                    Brushes.Black,
+                    new RectangleF(
+                        tableX + 6,
+                        y + 4,
+                        descriptionWidth - 10,
+                        rowHeight
+                    )
+                );
+
+                g.DrawString(
+                    "PHP " + receiptData.Amount.ToString("N2"),
+                    boldFont,
+                    Brushes.Black,
+                    new RectangleF(
+                        tableX + descriptionWidth + 6,
+                        y + 4,
+                        amountWidth - 12,
+                        rowHeight
+                    ),
+                    right
+                );
+
+                g.DrawLine(
+                    borderPen,
+                    tableX + descriptionWidth,
+                    y,
+                    tableX + descriptionWidth,
+                    y + rowHeight
+                );
+
+                y += rowHeight + 28;
+
+                // FOOTER
+                g.DrawLine(borderPen, left, y, rightEdge, y);
+                y += 20;
+
+                g.DrawString(
+                    "Thank you!",
+                    boldFont,
+                    Brushes.Black,
+                    new RectangleF(left, y, width, 20),
+                    center
+                );
+
+                y += 20;
+
+                g.DrawString(
+                    "Enrollment System - Cashier",
+                    normalFont,
+                    Brushes.Black,
+                    new RectangleF(left, y, width, 20),
+                    center
+                );
             }
 
             e.HasMorePages = false;
         }
-
     }
 }
