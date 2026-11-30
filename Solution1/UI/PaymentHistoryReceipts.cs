@@ -250,10 +250,7 @@ namespace UI
             e.HasMorePages = false;
         }
 
-        private void PaymentHistoryReceipts_Load_1(object sender, EventArgs e)
-        {
-            LoadPaymentHistory();
-        }
+       
     }
     
 }
