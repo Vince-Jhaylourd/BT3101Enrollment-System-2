@@ -1,7 +1,9 @@
-﻿using BusinessLogic.Repository;
+﻿
+using BusinessLogic.Repository;
 using System;
 using System.Data;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -9,12 +11,13 @@ namespace UI
 {
     public partial class Student_InformationReport : Form
     {
-        private int _printRowIndex = 0;
-
         private readonly AssessmentRepository _assessmentRepository =
-    new AssessmentRepository();
+            new AssessmentRepository();
 
-        private readonly SectionRepository _sectionRepository = new SectionRepository();
+        private readonly SectionRepository _sectionRepository =
+            new SectionRepository();
+
+        private DataGridViewRow selectedPrintRow;
 
         public Student_InformationReport()
         {
@@ -55,7 +58,6 @@ namespace UI
         {
             var students = _assessmentRepository.GetAssessedStudents();
 
-            // Filter by Grade Level
             if (cmbFilterType.Text == "By Grade Level")
             {
                 string selectedGrade = cmbGradeLevel.Text;
@@ -66,12 +68,10 @@ namespace UI
                         var property = s.GetType().GetProperty("GradeLevel");
 
                         return property != null &&
-                               Convert.ToString(property.GetValue(s)) == selectedGrade;
+                            Convert.ToString(property.GetValue(s)) == selectedGrade;
                     })
                     .ToList();
             }
-
-            // Filter by Section
             else if (cmbFilterType.Text == "By Section")
             {
                 string selectedGrade = cmbGradeLevel.Text;
@@ -84,14 +84,13 @@ namespace UI
                         var sectionProperty = s.GetType().GetProperty("Section");
 
                         return gradeProperty != null &&
-                               sectionProperty != null &&
-                               Convert.ToString(gradeProperty.GetValue(s)) == selectedGrade &&
-                               Convert.ToString(sectionProperty.GetValue(s)) == selectedSection;
+                            sectionProperty != null &&
+                            Convert.ToString(gradeProperty.GetValue(s)) == selectedGrade &&
+                            Convert.ToString(sectionProperty.GetValue(s)) == selectedSection;
                     })
                     .ToList();
             }
 
-            // Filter by Academic Year
             string selectedYear = txtAcademicYear.Text.Trim();
 
             if (!string.IsNullOrWhiteSpace(selectedYear))
@@ -102,7 +101,7 @@ namespace UI
                         var property = s.GetType().GetProperty("SchoolYear");
 
                         return property != null &&
-                               Convert.ToString(property.GetValue(s)) == selectedYear;
+                            Convert.ToString(property.GetValue(s)) == selectedYear;
                     })
                     .ToList();
             }
@@ -155,14 +154,14 @@ namespace UI
             }
 
             LoadStudentReport();
-
         }
 
         private void buttonLogOut_Click_1(object sender, EventArgs e)
         {
-
-            if (MessageBox.Show("Are you sure you want to log out?", "Log out",
-       MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageBox.Show(
+                "Are you sure you want to log out?",
+                "Log out",
+                MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 Application.Restart();
             }
@@ -174,7 +173,6 @@ namespace UI
         {
             AdminLandingPage HomeForm = new AdminLandingPage();
             HomeForm.Show();
-
             this.Hide();
         }
 
@@ -187,21 +185,27 @@ namespace UI
 
         private void btnStudentSearchAccountADMIN_Click(object sender, EventArgs e)
         {
-            SearchStudentAccountADMIN SearchStudentAccountADMINForm = new SearchStudentAccountADMIN();
+            SearchStudentAccountADMIN SearchStudentAccountADMINForm =
+                new SearchStudentAccountADMIN();
+
             SearchStudentAccountADMINForm.Show();
             this.Hide();
         }
 
         private void btnPaymentHistoryReceipt_Click(object sender, EventArgs e)
         {
-            PaymentHistoryReceipts paymentHistoryReceiptsForm = new PaymentHistoryReceipts();
+            PaymentHistoryReceipts paymentHistoryReceiptsForm =
+                new PaymentHistoryReceipts();
+
             paymentHistoryReceiptsForm.Show();
             this.Hide();
         }
 
         private void btnStudentInformationReport_Click(object sender, EventArgs e)
         {
-            Student_InformationReport studentInformationReportForm = new Student_InformationReport();
+            Student_InformationReport studentInformationReportForm =
+                new Student_InformationReport();
+
             studentInformationReportForm.Show();
             this.Hide();
         }
@@ -213,116 +217,497 @@ namespace UI
 
         private void cmbFilterType_SelectedIndexChanged(object sender, EventArgs e)
         {
-
             string filterType = cmbFilterType.Text;
 
-            cmbGradeLevel.Enabled = filterType == "By Grade Level"
-                                 || filterType == "By Section";
+            cmbGradeLevel.Enabled =
+                filterType == "By Grade Level" ||
+                filterType == "By Section";
 
             cmbSection.Enabled = filterType == "By Section";
         }
 
+        // GET SELECTED STUDENT ROW
+        private DataGridViewRow GetSelectedStudentRow()
+        {
+            if (dgvStudentInformationReport.SelectedRows.Count > 0)
+            {
+                return dgvStudentInformationReport.SelectedRows[0];
+            }
+
+            if (dgvStudentInformationReport.CurrentRow != null &&
+                !dgvStudentInformationReport.CurrentRow.IsNewRow)
+            {
+                return dgvStudentInformationReport.CurrentRow;
+            }
+
+            return null;
+        }
+
+        // GET VALUE FROM SELECTED STUDENT
+        private string GetStudentValue(params string[] propertyNames)
+        {
+            if (selectedPrintRow == null)
+                return "";
+
+            // Get value from DataBoundItem first
+            if (selectedPrintRow.DataBoundItem != null)
+            {
+                var item = selectedPrintRow.DataBoundItem;
+
+                foreach (string propertyName in propertyNames)
+                {
+                    var property = item.GetType().GetProperty(
+                        propertyName,
+                        System.Reflection.BindingFlags.Public |
+                        System.Reflection.BindingFlags.Instance |
+                        System.Reflection.BindingFlags.IgnoreCase
+                    );
+
+                    if (property != null)
+                    {
+                        object value = property.GetValue(item);
+                        return value == null ? "" : Convert.ToString(value);
+                    }
+                }
+            }
+
+            // Fallback: Get value from DataGridView columns
+            foreach (DataGridViewColumn column in
+                dgvStudentInformationReport.Columns)
+            {
+                foreach (string propertyName in propertyNames)
+                {
+                    if (string.Equals(column.Name, propertyName,
+                        StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(column.DataPropertyName, propertyName,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        return Convert.ToString(
+                            selectedPrintRow.Cells[column.Index].Value
+                        );
+                    }
+                }
+            }
+
+            return "";
+        }
+
+        // FORMAT MONEY
+        private string FormatMoney(string value)
+        {
+            decimal amount;
+
+            if (decimal.TryParse(
+                value,
+                NumberStyles.Any,
+                CultureInfo.CurrentCulture,
+                out amount))
+            {
+                return "P " + amount.ToString("#,##0.00");
+            }
+
+            if (decimal.TryParse(
+                value,
+                NumberStyles.Any,
+                CultureInfo.InvariantCulture,
+                out amount))
+            {
+                return "P " + amount.ToString("#,##0.00");
+            }
+
+            return "P 0.00";
+        }
+
         private void btnPrintReport_Click(object sender, EventArgs e)
         {
+            if (dgvStudentInformationReport.Rows.Count == 0)
+            {
+                MessageBox.Show(
+                    "No student records available.",
+                    "Print Report",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                return;
+            }
+
+            selectedPrintRow = GetSelectedStudentRow();
+
+            if (selectedPrintRow == null)
+            {
+                MessageBox.Show(
+                    "Please select a student from the table before printing.",
+                    "No Student Selected",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                return;
+            }
 
             printPreviewDialog1.Document = printDocument1;
-
-            printPreviewDialog1.PrintPreviewControl.AutoZoom = false;
-            printPreviewDialog1.PrintPreviewControl.Zoom = 0.80;
+            printPreviewDialog1.WindowState = FormWindowState.Maximized;
             printPreviewDialog1.ShowDialog();
         }
 
-        private void printDocument1_PrintPage(object sender, System.Drawing.Printing.PrintPageEventArgs e)
+        // DRAW RECEIPT DESIGN
+        private void printDocument1_PrintPage(
+            object sender,
+            System.Drawing.Printing.PrintPageEventArgs e)
         {
-            int y = 100;
-            int rowHeight = 30;
-            int x = 50;
+            Graphics g = e.Graphics;
 
-            e.Graphics.DrawString(
-                "STUDENT INFORMATION REPORT",
-                new Font("Arial", 16, FontStyle.Bold),
-                Brushes.Black,
-                x,
-                40
-            );
+            Rectangle bounds = e.MarginBounds;
 
-            e.Graphics.DrawString(
-                "Academic Year: " + txtAcademicYear.Text,
-                new Font("Arial", 10),
-                Brushes.Black,
-                x,
-                70
-            );
+            float left = bounds.Left + 10;
+            float right = bounds.Right - 10;
+            float width = right - left;
 
-            // Print column headers
-            int columnX = x;
-
-            foreach (DataGridViewColumn column in dgvStudentInformationReport.Columns)
+            using (Font titleFont = new Font("Arial", 20, FontStyle.Bold))
+            using (Font subtitleFont = new Font("Arial", 10, FontStyle.Regular))
+            using (Font sectionFont = new Font("Arial", 9, FontStyle.Bold))
+            using (Font labelFont = new Font("Arial", 9, FontStyle.Bold))
+            using (Font valueFont = new Font("Arial", 9, FontStyle.Regular))
+            using (Font footerFont = new Font("Arial", 8, FontStyle.Italic))
+            using (Pen linePen = new Pen(Color.LightGray, 1))
+            using (Pen blackPen = new Pen(Color.Black, 1))
+            using (SolidBrush blackBrush = new SolidBrush(Color.Black))
+            using (SolidBrush grayBrush = new SolidBrush(Color.LightGray))
+            using (SolidBrush whiteBrush = new SolidBrush(Color.White))
             {
-                if (column.Visible)
-                {
-                    e.Graphics.DrawString(
-                        column.HeaderText,
-                        new Font("Arial", 8, FontStyle.Bold),
-                        Brushes.Black,
-                        columnX,
-                        y
-                    );
+                StringFormat centerFormat = new StringFormat();
+                centerFormat.Alignment = StringAlignment.Center;
 
-                    columnX += 100;
-                }
+                StringFormat rightFormat = new StringFormat();
+                rightFormat.Alignment = StringAlignment.Far;
+
+                float y = bounds.Top + 20;
+
+                // MAIN TITLE
+                g.DrawString(
+                    "ENROLLMENT SYSTEM",
+                    titleFont,
+                    blackBrush,
+                    new RectangleF(left, y, width, 30),
+                    centerFormat
+                );
+
+                y += 32;
+
+                g.DrawString(
+                    "STUDENT INFORMATION AND ASSESSMENT REPORT",
+                    subtitleFont,
+                    blackBrush,
+                    new RectangleF(left, y, width, 20),
+                    centerFormat
+                );
+
+                y += 27;
+
+                g.DrawLine(blackPen, left, y, right, y);
+                y += 12;
+
+                // ACADEMIC YEAR AND DATE
+                g.DrawString(
+                    "Academic Year: " + GetStudentValue("SchoolYear"),
+                    valueFont,
+                    blackBrush,
+                    left,
+                    y
+                );
+
+                g.DrawString(
+                    "Date Printed: " + DateTime.Now.ToString("MMMM dd, yyyy"),
+                    valueFont,
+                    blackBrush,
+                    new RectangleF(left, y, width, 15),
+                    rightFormat
+                );
+
+                y += 28;
+
+                // STUDENT INFORMATION HEADER
+                g.FillRectangle(grayBrush, left, y, width, 23);
+                g.DrawRectangle(blackPen, left, y, width, 23);
+
+                g.DrawString(
+                    "STUDENT INFORMATION",
+                    sectionFont,
+                    blackBrush,
+                    left + 10,
+                    y + 5
+                );
+
+                y += 30;
+
+                // STUDENT INFORMATION - TWO COLUMNS
+                float columnWidth = width / 2;
+                float leftColumn = left + 5;
+                float rightColumn = left + columnWidth + 10;
+
+                DrawInformationLine(
+                    g, "Student ID:",
+                    GetStudentValue("StudentId"),
+                    leftColumn, y, columnWidth - 15,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                DrawInformationLine(
+                    g, "LRN:",
+                    GetStudentValue("LRN"),
+                    rightColumn, y, columnWidth - 15,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                y += 27;
+
+                DrawInformationLine(
+                    g, "Last Name:",
+                    GetStudentValue("LastName"),
+                    leftColumn, y, columnWidth - 15,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                DrawInformationLine(
+                    g, "First Name:",
+                    GetStudentValue("FirstName"),
+                    rightColumn, y, columnWidth - 15,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                y += 27;
+
+                DrawInformationLine(
+                    g, "Middle Name:",
+                    GetStudentValue("MiddleName"),
+                    leftColumn, y, columnWidth - 15,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                DrawInformationLine(
+                    g, "Grade Level:",
+                    GetStudentValue("GradeLevel"),
+                    rightColumn, y, columnWidth - 15,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                y += 27;
+
+                DrawInformationLine(
+                    g, "Section:",
+                    GetStudentValue("Section"),
+                    leftColumn, y, columnWidth - 15,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                DrawInformationLine(
+                    g, "School Year:",
+                    GetStudentValue("SchoolYear"),
+                    rightColumn, y, columnWidth - 15,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                y += 40;
+
+                // ASSESSMENT HEADER
+                g.FillRectangle(grayBrush, left, y, width, 23);
+                g.DrawRectangle(blackPen, left, y, width, 23);
+
+                g.DrawString(
+                    "ASSESSMENT AND PAYMENT SUMMARY",
+                    sectionFont,
+                    blackBrush,
+                    left + 10,
+                    y + 5
+                );
+
+                y += 30;
+
+                // ASSESSMENT DETAILS
+                DrawPaymentLine(
+                    g, "Total Fees:",
+                    FormatMoney(GetStudentValue("TotalFees")),
+                    left + 10, right - 10, y,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                y += 27;
+
+                DrawPaymentLine(
+                    g, "Discount:",
+                    FormatMoney(GetStudentValue("Discount")),
+                    left + 10, right - 10, y,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                y += 27;
+
+                DrawPaymentLine(
+                    g, "Total Paid:",
+                    FormatMoney(GetStudentValue("TotalPaid")),
+                    left + 10, right - 10, y,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                y += 27;
+
+                DrawPaymentLine(
+                    g, "Current Balance:",
+                    FormatMoney(GetStudentValue("Balance")),
+                    left + 10, right - 10, y,
+                    labelFont, valueFont, linePen, blackBrush);
+
+                y += 40;
+
+                // PAYMENT STATUS
+                g.FillRectangle(grayBrush, left, y, width, 34);
+                g.DrawRectangle(blackPen, left, y, width, 34);
+
+                g.DrawString(
+                    "PAYMENT STATUS:",
+                    labelFont,
+                    blackBrush,
+                    left + 12,
+                    y + 10
+                );
+
+                g.DrawString(
+                    GetStudentValue("PaymentStatus"),
+                    sectionFont,
+                    blackBrush,
+                    left + 125,
+                    y + 10
+                );
+
+                // REGISTRAR SIGNATURE
+                float signatureY = y + 75;
+                float signatureWidth = 180;
+                float signatureX = right - signatureWidth;
+
+                g.DrawLine(
+                    blackPen,
+                    signatureX,
+                    signatureY,
+                    right,
+                    signatureY
+                );
+
+                g.DrawString(
+                    "Registrar's Signature",
+                    sectionFont,
+                    blackBrush,
+                    new RectangleF(
+                        signatureX,
+                        signatureY + 5,
+                        signatureWidth,
+                        20
+                    ),
+                    centerFormat
+                );
+
+                // FOOTER
+                float footerY = bounds.Bottom - 35;
+
+                g.DrawLine(
+                    linePen,
+                    left,
+                    footerY,
+                    right,
+                    footerY
+                );
+
+                g.DrawString(
+                    "This document is for enrollment record purposes.",
+                    footerFont,
+                    Brushes.Gray,
+                    new RectangleF(
+                        left,
+                        footerY + 5,
+                        width,
+                        20
+                    ),
+                    centerFormat
+                );
+
+                centerFormat.Dispose();
+                rightFormat.Dispose();
             }
 
-            y += rowHeight;
-
-            // Print student rows
-            while (_printRowIndex < dgvStudentInformationReport.Rows.Count)
-            {
-                DataGridViewRow row = dgvStudentInformationReport.Rows[_printRowIndex];
-
-                if (!row.IsNewRow)
-                {
-                    columnX = x;
-
-                    foreach (DataGridViewCell cell in row.Cells)
-                    {
-                        if (dgvStudentInformationReport.Columns[cell.ColumnIndex].Visible)
-                        {
-                            string value = Convert.ToString(cell.Value);
-
-                            e.Graphics.DrawString(
-                                value,
-                                new Font("Arial", 8),
-                                Brushes.Black,
-                                columnX,
-                                y
-                            );
-
-                            columnX += 100;
-                        }
-                    }
-
-                    y += rowHeight;
-                }
-
-                _printRowIndex++;
-
-                if (y > e.MarginBounds.Bottom - rowHeight)
-                {
-                    e.HasMorePages = true;
-                    return;
-                }
-            }
-
-            _printRowIndex = 0;
             e.HasMorePages = false;
         }
 
-        private void printDocument1_BeginPrint(object sender, System.Drawing.Printing.PrintEventArgs e)
+        // DRAW STUDENT INFORMATION LINE
+        private void DrawInformationLine(
+            Graphics g,
+            string label,
+            string value,
+            float x,
+            float y,
+            float width,
+            Font labelFont,
+            Font valueFont,
+            Pen linePen,
+            Brush brush)
         {
-            _printRowIndex = 0;
+            g.DrawString(label, labelFont, brush, x, y);
+
+            float labelWidth = g.MeasureString(label, labelFont).Width;
+
+            g.DrawString(
+                string.IsNullOrWhiteSpace(value) ? "-" : value,
+                valueFont,
+                brush,
+                x + labelWidth + 8,
+                y
+            );
+
+            g.DrawLine(
+                linePen,
+                x,
+                y + 19,
+                x + width,
+                y + 19
+            );
+        }
+
+        // DRAW PAYMENT LINE
+        private void DrawPaymentLine(
+            Graphics g,
+            string label,
+            string value,
+            float left,
+            float right,
+            float y,
+            Font labelFont,
+            Font valueFont,
+            Pen linePen,
+            Brush brush)
+        {
+            g.DrawString(label, labelFont, brush, left, y);
+
+            StringFormat format = new StringFormat();
+            format.Alignment = StringAlignment.Far;
+
+            g.DrawString(
+                value,
+                valueFont,
+                brush,
+                new RectangleF(left, y, right - left, 18),
+                format
+            );
+
+            g.DrawLine(
+                linePen,
+                left,
+                y + 19,
+                right,
+                y + 19
+            );
+
+            format.Dispose();
+        }
+
+        private void printDocument1_BeginPrint(
+            object sender,
+            System.Drawing.Printing.PrintEventArgs e)
+        {
+            // Reset selected row before printing
+        }
+
+        private void dgvStudentInformationReport_CellContentClick(
+            object sender,
+            DataGridViewCellEventArgs e)
+        {
         }
     }
 }
-
-

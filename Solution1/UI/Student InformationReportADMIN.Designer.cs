@@ -68,7 +68,7 @@
             this.panel3.Controls.Add(this.buttonLogOut);
             this.panel3.Controls.Add(this.label1);
             this.panel3.Location = new System.Drawing.Point(225, 0);
-            this.panel3.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panel3.Margin = new System.Windows.Forms.Padding(2);
             this.panel3.Name = "panel3";
             this.panel3.Size = new System.Drawing.Size(1255, 61);
             this.panel3.TabIndex = 26;
@@ -81,7 +81,7 @@
             this.buttonLogOut.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.buttonLogOut.ForeColor = System.Drawing.Color.Black;
             this.buttonLogOut.Location = new System.Drawing.Point(1143, 0);
-            this.buttonLogOut.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.buttonLogOut.Margin = new System.Windows.Forms.Padding(2);
             this.buttonLogOut.Name = "buttonLogOut";
             this.buttonLogOut.Size = new System.Drawing.Size(112, 61);
             this.buttonLogOut.TabIndex = 18;
@@ -160,7 +160,7 @@
             // 
             this.txtAcademicYear.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtAcademicYear.Location = new System.Drawing.Point(707, 148);
-            this.txtAcademicYear.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtAcademicYear.Margin = new System.Windows.Forms.Padding(2);
             this.txtAcademicYear.Name = "txtAcademicYear";
             this.txtAcademicYear.Size = new System.Drawing.Size(128, 23);
             this.txtAcademicYear.TabIndex = 32;
@@ -176,7 +176,7 @@
             "By Section",
             "All Enrolled"});
             this.cmbFilterType.Location = new System.Drawing.Point(255, 148);
-            this.cmbFilterType.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbFilterType.Margin = new System.Windows.Forms.Padding(2);
             this.cmbFilterType.Name = "cmbFilterType";
             this.cmbFilterType.Size = new System.Drawing.Size(128, 25);
             this.cmbFilterType.TabIndex = 33;
@@ -187,7 +187,7 @@
             this.cmbGradeLevel.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbGradeLevel.FormattingEnabled = true;
             this.cmbGradeLevel.Location = new System.Drawing.Point(407, 148);
-            this.cmbGradeLevel.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbGradeLevel.Margin = new System.Windows.Forms.Padding(2);
             this.cmbGradeLevel.Name = "cmbGradeLevel";
             this.cmbGradeLevel.Size = new System.Drawing.Size(128, 25);
             this.cmbGradeLevel.TabIndex = 34;
@@ -198,7 +198,7 @@
             this.cmbSection.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbSection.FormattingEnabled = true;
             this.cmbSection.Location = new System.Drawing.Point(560, 148);
-            this.cmbSection.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbSection.Margin = new System.Windows.Forms.Padding(2);
             this.cmbSection.Name = "cmbSection";
             this.cmbSection.Size = new System.Drawing.Size(128, 25);
             this.cmbSection.TabIndex = 35;
@@ -208,7 +208,7 @@
             this.btnGenerate.BackColor = System.Drawing.Color.DodgerBlue;
             this.btnGenerate.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnGenerate.Location = new System.Drawing.Point(850, 136);
-            this.btnGenerate.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnGenerate.Margin = new System.Windows.Forms.Padding(2);
             this.btnGenerate.Name = "btnGenerate";
             this.btnGenerate.Size = new System.Drawing.Size(92, 34);
             this.btnGenerate.TabIndex = 36;
@@ -222,7 +222,7 @@
             this.btnPrintReport.BackColor = System.Drawing.Color.LimeGreen;
             this.btnPrintReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnPrintReport.Location = new System.Drawing.Point(260, 645);
-            this.btnPrintReport.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnPrintReport.Margin = new System.Windows.Forms.Padding(2);
             this.btnPrintReport.Name = "btnPrintReport";
             this.btnPrintReport.Size = new System.Drawing.Size(191, 35);
             this.btnPrintReport.TabIndex = 38;
@@ -243,7 +243,7 @@
             this.panel1.Controls.Add(this.btnHome);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Left;
             this.panel1.Location = new System.Drawing.Point(0, 0);
-            this.panel1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panel1.Margin = new System.Windows.Forms.Padding(2);
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(225, 696);
             this.panel1.TabIndex = 39;
@@ -252,7 +252,7 @@
             // 
             this.btnStudentInformationReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnStudentInformationReport.Location = new System.Drawing.Point(9, 389);
-            this.btnStudentInformationReport.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnStudentInformationReport.Margin = new System.Windows.Forms.Padding(2);
             this.btnStudentInformationReport.Name = "btnStudentInformationReport";
             this.btnStudentInformationReport.Size = new System.Drawing.Size(202, 47);
             this.btnStudentInformationReport.TabIndex = 15;
@@ -264,7 +264,7 @@
             // 
             this.btnPaymentHistoryReceipt.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnPaymentHistoryReceipt.Location = new System.Drawing.Point(9, 317);
-            this.btnPaymentHistoryReceipt.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnPaymentHistoryReceipt.Margin = new System.Windows.Forms.Padding(2);
             this.btnPaymentHistoryReceipt.Name = "btnPaymentHistoryReceipt";
             this.btnPaymentHistoryReceipt.Size = new System.Drawing.Size(202, 47);
             this.btnPaymentHistoryReceipt.TabIndex = 15;
@@ -276,7 +276,7 @@
             // 
             this.btnStudentSearchAccountADMIN.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnStudentSearchAccountADMIN.Location = new System.Drawing.Point(9, 243);
-            this.btnStudentSearchAccountADMIN.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnStudentSearchAccountADMIN.Margin = new System.Windows.Forms.Padding(2);
             this.btnStudentSearchAccountADMIN.Name = "btnStudentSearchAccountADMIN";
             this.btnStudentSearchAccountADMIN.Size = new System.Drawing.Size(202, 47);
             this.btnStudentSearchAccountADMIN.TabIndex = 15;
@@ -288,7 +288,7 @@
             // 
             this.btnSectionManagement.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSectionManagement.Location = new System.Drawing.Point(9, 173);
-            this.btnSectionManagement.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnSectionManagement.Margin = new System.Windows.Forms.Padding(2);
             this.btnSectionManagement.Name = "btnSectionManagement";
             this.btnSectionManagement.Size = new System.Drawing.Size(202, 47);
             this.btnSectionManagement.TabIndex = 17;
@@ -324,7 +324,7 @@
             // 
             this.btnHome.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnHome.Location = new System.Drawing.Point(9, 105);
-            this.btnHome.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnHome.Margin = new System.Windows.Forms.Padding(2);
             this.btnHome.Name = "btnHome";
             this.btnHome.Size = new System.Drawing.Size(202, 47);
             this.btnHome.TabIndex = 8;
@@ -339,12 +339,13 @@
             | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvStudentInformationReport.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvStudentInformationReport.Location = new System.Drawing.Point(254, 191);
-            this.dgvStudentInformationReport.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.dgvStudentInformationReport.Margin = new System.Windows.Forms.Padding(2);
             this.dgvStudentInformationReport.Name = "dgvStudentInformationReport";
             this.dgvStudentInformationReport.RowHeadersWidth = 51;
             this.dgvStudentInformationReport.RowTemplate.Height = 24;
             this.dgvStudentInformationReport.Size = new System.Drawing.Size(1194, 423);
             this.dgvStudentInformationReport.TabIndex = 40;
+            this.dgvStudentInformationReport.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvStudentInformationReport_CellContentClick);
             // 
             // printDocument1
             // 
@@ -382,7 +383,7 @@
             this.Controls.Add(this.lblFiltertype);
             this.Controls.Add(this.label4);
             this.Controls.Add(this.panel3);
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "Student_InformationReport";
             this.Text = "Student_InformationReport";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
