@@ -2,8 +2,11 @@
 using BusinessLogic.Repository;
 using Model;
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Printing;
+using System.Linq;
+using System.Reflection;
 using System.Windows.Forms;
 
 namespace UI
@@ -18,6 +21,9 @@ namespace UI
 
         private readonly PaymentRepository _paymentRepository =
             new PaymentRepository();
+
+        private List<dynamic> assessedStudents =
+            new List<dynamic>();
 
         private int selectedStudentId = 0;
         private int currentPaymentId = 0;
@@ -44,9 +50,43 @@ namespace UI
             ResetChargeStatusLabels();
         }
 
+        // LOAD ASSESSED STUDENTS
         private void LoadStudents()
         {
-            dgvStudents.DataSource = _studentRepository.GetAll();
+            assessedStudents =
+                _assessmentRepository.GetAssessedStudents();
+
+            dgvStudents.DataSource = null;
+            dgvStudents.DataSource = assessedStudents;
+
+            selectedStudentId = 0;
+
+            lblStudentValue.Text = "";
+            lblTotalAssessmentValue.Text = "₱0.00";
+            lblTotalPaidValue.Text = "₱0.00";
+            lblRemainingBalanceValue.Text = "₱0.00";
+
+            ResetAllocationLabels();
+            ResetChargeStatusLabels();
+        }
+
+        // GET PROPERTY VALUE SAFELY
+        private string GetStudentProperty(
+            object student,
+            string propertyName)
+        {
+            if (student == null)
+                return "";
+
+            PropertyInfo property =
+                student.GetType().GetProperty(propertyName);
+
+            if (property == null)
+                return "";
+
+            object value = property.GetValue(student);
+
+            return value == null ? "" : value.ToString();
         }
 
         private void btnHome_Click(object sender, EventArgs e)
@@ -86,12 +126,50 @@ namespace UI
             }
         }
 
+        // SEARCH ASSESSED STUDENTS
         private void btnSearch_Click(object sender, EventArgs e)
         {
-            string searchText = txtSearchStudent.Text.Trim();
+            string searchText =
+                txtSearchStudent.Text.Trim().ToLower();
 
-            dgvStudents.DataSource =
-                _studentRepository.Search(searchText);
+            if (string.IsNullOrWhiteSpace(searchText))
+            {
+                dgvStudents.DataSource = null;
+                dgvStudents.DataSource = assessedStudents;
+            }
+            else
+            {
+                var filteredStudents = assessedStudents
+                    .Where(student =>
+                        GetStudentProperty(student, "StudentId")
+                            .ToLower().Contains(searchText) ||
+
+                        GetStudentProperty(student, "LRN")
+                            .ToLower().Contains(searchText) ||
+
+                        GetStudentProperty(student, "LastName")
+                            .ToLower().Contains(searchText) ||
+
+                        GetStudentProperty(student, "FirstName")
+                            .ToLower().Contains(searchText) ||
+
+                        GetStudentProperty(student, "MiddleName")
+                            .ToLower().Contains(searchText) ||
+
+                        GetStudentProperty(student, "GradeLevel")
+                            .ToLower().Contains(searchText) ||
+
+                        GetStudentProperty(student, "Section")
+                            .ToLower().Contains(searchText) ||
+
+                        GetStudentProperty(student, "SchoolYear")
+                            .ToLower().Contains(searchText)
+                    )
+                    .ToList();
+
+                dgvStudents.DataSource = null;
+                dgvStudents.DataSource = filteredStudents;
+            }
 
             selectedStudentId = 0;
 
@@ -111,7 +189,8 @@ namespace UI
             if (e.RowIndex < 0)
                 return;
 
-            DataGridViewRow row = dgvStudents.Rows[e.RowIndex];
+            DataGridViewRow row =
+                dgvStudents.Rows[e.RowIndex];
 
             selectedStudentId = Convert.ToInt32(
                 row.Cells["StudentId"].Value
@@ -123,8 +202,14 @@ namespace UI
             string firstName =
                 row.Cells["FirstName"].Value?.ToString();
 
+            string middleName =
+                row.Cells["MiddleName"].Value?.ToString();
+
             lblStudentValue.Text =
-                lastName + ", " + firstName;
+                lastName + ", " + firstName +
+                (string.IsNullOrWhiteSpace(middleName)
+                    ? ""
+                    : " " + middleName);
 
             RefreshStudentAccount();
             UpdateChargeStatusLabels();
@@ -266,6 +351,9 @@ namespace UI
                 cmbPaymentScheme.SelectedIndex = -1;
 
                 ResetAllocationLabels();
+
+                // REFRESH ASSESSED STUDENT LIST
+                LoadStudents();
 
                 DialogResult receiptResult = MessageBox.Show(
                     "Payment recorded. Would you like to open the official receipt?",
@@ -521,7 +609,7 @@ namespace UI
             }
         }
 
-        // PRINT OFFICIAL RECEIPT - UPDATED DESIGN
+        // PRINT OFFICIAL RECEIPT - ORIGINAL DESIGN PRESERVED
         private void printDocument1_PrintPage(
             object sender,
             PrintPageEventArgs e)
