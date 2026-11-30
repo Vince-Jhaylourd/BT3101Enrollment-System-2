@@ -358,6 +358,146 @@ namespace BusinessLogic.Repository
             }
         }
 
+        // GET PAYMENT ALLOCATION PREVIEW
+        public List<PaymentAllocationPreview> GetPaymentAllocationPreview(
+            int assessmentId,
+            decimal paymentAmount)
+        {
+            var result = new List<PaymentAllocationPreview>();
+
+            if (assessmentId <= 0 || paymentAmount <= 0)
+                return result;
+
+            using (var connection = _database.GetConnection())
+            {
+                connection.Open();
+
+                var charges = new List<ChargeBalance>();
+
+                string chargesSql = @"
+                    SELECT
+                        c.ChargeId,
+                        c.ChargeName,
+                        c.FinalAmount,
+                        COALESCE(SUM(pa.Amount), 0) AS AllocatedAmount
+                    FROM AssessmentCharges c
+                    LEFT JOIN PaymentAllocations pa
+                        ON c.ChargeId = pa.ChargeId
+                    WHERE c.AssessmentId = @AssessmentId
+                    GROUP BY c.ChargeId, c.ChargeName, c.FinalAmount
+                    ORDER BY
+                        CASE c.ChargeName
+                            WHEN 'Mandatory Fees' THEN 0
+                            WHEN 'Quarter 1' THEN 1
+                            WHEN 'Quarter 2' THEN 2
+                            WHEN 'Quarter 3' THEN 3
+                            WHEN 'Quarter 4' THEN 4
+                            ELSE 5
+                        END;";
+
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = chargesSql;
+                    command.Parameters.AddWithValue("@AssessmentId", assessmentId);
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            decimal finalAmount =
+                                Convert.ToDecimal(reader["FinalAmount"]);
+
+                            decimal allocatedAmount =
+                                Convert.ToDecimal(reader["AllocatedAmount"]);
+
+                            charges.Add(new ChargeBalance
+                            {
+                                ChargeId = Convert.ToInt32(reader["ChargeId"]),
+                                ChargeName = Convert.ToString(reader["ChargeName"]),
+                                Remaining = Math.Max(
+                                    0, finalAmount - allocatedAmount)
+                            });
+                        }
+                    }
+                }
+
+                // SIMULATE PREVIOUS PAYMENTS WITHOUT SAVING
+                string previousPaymentsSql = @"
+                    SELECT p.Amount
+                    FROM Payments p
+                    WHERE p.AssessmentId = @AssessmentId
+                      AND NOT EXISTS
+                      (
+                          SELECT 1
+                          FROM PaymentAllocations pa
+                          WHERE pa.PaymentId = p.PaymentId
+                      )
+                    ORDER BY p.PaymentId;";
+
+                var previousPayments = new List<decimal>();
+
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = previousPaymentsSql;
+                    command.Parameters.AddWithValue("@AssessmentId", assessmentId);
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            previousPayments.Add(
+                                Convert.ToDecimal(reader["Amount"]));
+                        }
+                    }
+                }
+
+                foreach (decimal previousAmount in previousPayments)
+                {
+                    decimal amountLeft = previousAmount;
+
+                    foreach (var charge in charges)
+                    {
+                        if (amountLeft <= 0)
+                            break;
+
+                        decimal applied = Math.Min(
+                            amountLeft, charge.Remaining);
+
+                        charge.Remaining -= applied;
+                        amountLeft -= applied;
+                    }
+                }
+
+                // CALCULATE CURRENT PAYMENT
+                decimal currentAmountLeft = paymentAmount;
+
+                foreach (var charge in charges)
+                {
+                    decimal applied = Math.Min(
+                        currentAmountLeft, charge.Remaining);
+
+                    result.Add(new PaymentAllocationPreview
+                    {
+                        ChargeName = charge.ChargeName,
+                        AppliedAmount = applied
+                    });
+
+                    charge.Remaining -= applied;
+                    currentAmountLeft -= applied;
+                }
+            }
+
+            return result;
+        }
+
+        // TEMPORARY CHARGE BALANCE FOR PREVIEW
+        private class ChargeBalance
+        {
+            public int ChargeId { get; set; }
+            public string ChargeName { get; set; }
+            public decimal Remaining { get; set; }
+        }
+
         // RECORD PAYMENT AND ALLOCATE IT
         public int RecordPayment(
             int assessmentId,
@@ -392,19 +532,17 @@ namespace BusinessLogic.Repository
                             command.CommandText = assessmentSql;
                             command.Parameters.AddWithValue("@AssessmentId", assessmentId);
 
-                            object result = command.ExecuteScalar();
+                            object queryResult = command.ExecuteScalar();
 
-                            if (result == null)
+                            if (queryResult == null)
                                 throw new Exception("Assessment not found.");
 
-                            totalFees = Convert.ToDecimal(result);
+                            totalFees = Convert.ToDecimal(queryResult);
                         }
 
-                        // CREATE CHARGES IF NEEDED
                         EnsureAssessmentCharges(
                             connection, transaction, assessmentId);
 
-                        // BACKFILL PREVIOUS PAYMENTS
                         AllocatePreviousPayments(
                             connection, transaction, assessmentId);
 
@@ -428,7 +566,6 @@ namespace BusinessLogic.Repository
                                 "You may pay a smaller amount only when settling the exact remaining balance."
                             );
 
-                        // INSERT PAYMENT
                         string paymentSql = @"
                             INSERT INTO Payments
                             (
@@ -474,7 +611,6 @@ namespace BusinessLogic.Repository
                                 command.ExecuteScalar());
                         }
 
-                        // ALLOCATE NEW PAYMENT
                         AllocatePayment(
                             connection,
                             transaction,
@@ -676,5 +812,60 @@ namespace BusinessLogic.Repository
                 }
             }
         }
+
+        public Dictionary<string, string> GetChargePaymentStatuses(int assessmentId)
+        {
+            var statuses = new Dictionary<string, string>();
+
+            using (var connection = _database.GetConnection())
+            {
+                connection.Open();
+
+                string query = @"
+            SELECT
+                c.ChargeName,
+                c.FinalAmount,
+                COALESCE(SUM(pa.Amount), 0) AS TotalPaid
+            FROM AssessmentCharges c
+            LEFT JOIN PaymentAllocations pa
+                ON c.ChargeId = pa.ChargeId
+            WHERE c.AssessmentId = @AssessmentId
+            GROUP BY c.ChargeId, c.ChargeName, c.FinalAmount;";
+
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = query;
+                    command.Parameters.AddWithValue(
+                        "@AssessmentId", assessmentId);
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string chargeName =
+                                reader["ChargeName"].ToString();
+
+                            decimal required =
+                                Convert.ToDecimal(reader["FinalAmount"]);
+
+                            decimal paid =
+                                Convert.ToDecimal(reader["TotalPaid"]);
+
+                            string status = "UNPAID";
+
+                            if (required > 0 && paid >= required)
+                                status = "PAID";
+                            else if (paid > 0)
+                                status = "PARTIALLY PAID";
+
+                            statuses[chargeName] = status;
+                        }
+                    }
+                }
+            }
+
+            return statuses;
+        }
+
     }
 }

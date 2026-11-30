@@ -27,6 +27,8 @@ namespace UI
         {
             InitializeComponent();
             LoadStudents();
+            ResetAllocationLabels();
+            ResetChargeStatusLabels();
         }
 
         private void LoadStudents()
@@ -75,10 +77,14 @@ namespace UI
                 _studentRepository.Search(searchText);
 
             selectedStudentId = 0;
+
             lblStudentValue.Text = "";
             lblTotalAssessmentValue.Text = "₱0.00";
             lblTotalPaidValue.Text = "₱0.00";
             lblRemainingBalanceValue.Text = "₱0.00";
+
+            ResetAllocationLabels();
+            ResetChargeStatusLabels();
         }
 
         private void dgvStudents_CellClick(
@@ -104,6 +110,8 @@ namespace UI
                 lastName + ", " + firstName;
 
             RefreshStudentAccount();
+            UpdateChargeStatusLabels();
+            UpdatePaymentAllocationPreview();
         }
 
         private void btnRecordPayment_Click(object sender, EventArgs e)
@@ -171,10 +179,8 @@ namespace UI
                 return;
             }
 
-            // MINIMUM PAYMENT VALIDATION
-            // A payment below ₱1,000 is allowed only when
-            // it settles the exact remaining balance.
-
+            // Minimum payment: ₱1,000.
+            // Exact final settlement below ₱1,000 is allowed.
             if (amount < 1000m && amount != remainingBalance)
             {
                 MessageBox.Show(
@@ -232,9 +238,14 @@ namespace UI
 
                 RefreshStudentAccount();
 
+                // Refresh actual payment statuses after saving.
+                UpdateChargeStatusLabels();
+
                 txtPaymentAmount.Clear();
                 txtReferenceNotes.Clear();
                 cmbPaymentScheme.SelectedIndex = -1;
+
+                ResetAllocationLabels();
 
                 DialogResult receiptResult = MessageBox.Show(
                     "Payment recorded. Would you like to open the official receipt?",
@@ -292,6 +303,167 @@ namespace UI
                 lblRemainingBalanceValue.Text =
                     "₱" + account.CurrentBalance.ToString("N2");
             }
+        }
+
+        // RESET ALLOCATION AMOUNTS
+        private void ResetAllocationLabels()
+        {
+            lblMandatoryApplied.Text = "₱0.00";
+            lblQuarter1Applied.Text = "₱0.00";
+            lblQuarter2Applied.Text = "₱0.00";
+            lblQuarter3Applied.Text = "₱0.00";
+            lblQuarter4Applied.Text = "₱0.00";
+            lblAllocationTotal.Text = "₱0.00";
+        }
+
+        // RESET PAYMENT STATUSES
+        private void ResetChargeStatusLabels()
+        {
+            lblMandatoryStatus.Text = "UNPAID";
+            lblQuarter1Status.Text = "UNPAID";
+            lblQuarter2Status.Text = "UNPAID";
+            lblQuarter3Status.Text = "UNPAID";
+            lblQuarter4Status.Text = "UNPAID";
+        }
+
+        // UPDATE ACTUAL PAYMENT STATUSES
+        private void UpdateChargeStatusLabels()
+        {
+            ResetChargeStatusLabels();
+
+            if (selectedStudentId <= 0)
+                return;
+
+            try
+            {
+                int assessmentId =
+                    _paymentRepository.GetAssessmentId(selectedStudentId);
+
+                if (assessmentId <= 0)
+                    return;
+
+                var statuses =
+                    _paymentRepository.GetChargePaymentStatuses(assessmentId);
+
+                foreach (var item in statuses)
+                {
+                    switch (item.Key)
+                    {
+                        case "Mandatory Fees":
+                            lblMandatoryStatus.Text = item.Value;
+                            break;
+
+                        case "Quarter 1":
+                            lblQuarter1Status.Text = item.Value;
+                            break;
+
+                        case "Quarter 2":
+                            lblQuarter2Status.Text = item.Value;
+                            break;
+
+                        case "Quarter 3":
+                            lblQuarter3Status.Text = item.Value;
+                            break;
+
+                        case "Quarter 4":
+                            lblQuarter4Status.Text = item.Value;
+                            break;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    "Charge Status Error: " + ex.Message
+                );
+            }
+        }
+
+        // AUTOMATIC PAYMENT ALLOCATION PREVIEW
+        private void UpdatePaymentAllocationPreview()
+        {
+            ResetAllocationLabels();
+
+            if (selectedStudentId <= 0)
+                return;
+
+            decimal paymentAmount;
+
+            if (!decimal.TryParse(
+                txtPaymentAmount.Text.Trim(),
+                out paymentAmount))
+                return;
+
+            if (paymentAmount <= 0)
+                return;
+
+            try
+            {
+                int assessmentId =
+                    _paymentRepository.GetAssessmentId(selectedStudentId);
+
+                if (assessmentId <= 0)
+                    return;
+
+                var allocations =
+                    _paymentRepository.GetPaymentAllocationPreview(
+                        assessmentId,
+                        paymentAmount
+                    );
+
+                decimal totalAllocated = 0;
+
+                foreach (var allocation in allocations)
+                {
+                    switch (allocation.ChargeName)
+                    {
+                        case "Mandatory Fees":
+                            lblMandatoryApplied.Text =
+                                "₱" + allocation.AppliedAmount.ToString("N2");
+                            break;
+
+                        case "Quarter 1":
+                            lblQuarter1Applied.Text =
+                                "₱" + allocation.AppliedAmount.ToString("N2");
+                            break;
+
+                        case "Quarter 2":
+                            lblQuarter2Applied.Text =
+                                "₱" + allocation.AppliedAmount.ToString("N2");
+                            break;
+
+                        case "Quarter 3":
+                            lblQuarter3Applied.Text =
+                                "₱" + allocation.AppliedAmount.ToString("N2");
+                            break;
+
+                        case "Quarter 4":
+                            lblQuarter4Applied.Text =
+                                "₱" + allocation.AppliedAmount.ToString("N2");
+                            break;
+                    }
+
+                    totalAllocated += allocation.AppliedAmount;
+                }
+
+                lblAllocationTotal.Text =
+                    "₱" + totalAllocated.ToString("N2");
+            }
+            catch (Exception ex)
+            {
+                ResetAllocationLabels();
+
+                System.Diagnostics.Debug.WriteLine(
+                    "Allocation Preview Error: " + ex.Message
+                );
+            }
+        }
+
+        private void txtPaymentAmount_TextChanged(
+            object sender,
+            EventArgs e)
+        {
+            UpdatePaymentAllocationPreview();
         }
 
         // CENTER TEXT FUNCTION
@@ -378,6 +550,5 @@ namespace UI
 
             e.HasMorePages = false;
         }
-
     }
 }
