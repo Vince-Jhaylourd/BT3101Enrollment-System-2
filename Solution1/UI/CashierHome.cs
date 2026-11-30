@@ -26,7 +26,7 @@ namespace UI
             LoadDashboard();
         }
 
-        private void LoadDashboard ()
+        private void LoadDashboard()
         {
             try
             {
@@ -80,7 +80,7 @@ namespace UI
             CashierCashieringPayment paymentForm = new CashierCashieringPayment();
             paymentForm.Show();
             this.Hide();
-            
+
         }
 
         private void btnPaymentHistory_Click(object sender, EventArgs e)
@@ -88,17 +88,17 @@ namespace UI
             CashierPaymentHistory historyForm = new CashierPaymentHistory();
             historyForm.Show();
             this.Hide();
-            
+
         }
 
         private void btnLogout_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to log out?", "Log out",MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageBox.Show("Are you sure you want to log out?", "Log out", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 Application.Restart();
             }
         }
-        
+
 
     }
 }
