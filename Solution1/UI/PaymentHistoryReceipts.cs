@@ -193,64 +193,288 @@ namespace UI
 
         private void printDocument1_PrintPage_1(object sender, PrintPageEventArgs e)
         {
+
             if (receiptData == null)
             {
                 e.HasMorePages = false;
                 return;
             }
 
-            using (Font receiptFont = new Font("Consolas", 10))
+            Graphics g = e.Graphics;
+
+            float left = e.MarginBounds.Left;
+            float right = e.MarginBounds.Right;
+            float width = e.MarginBounds.Width;
+            float y = e.MarginBounds.Top;
+
+            using (Font titleFont = new Font("Arial", 18, FontStyle.Bold))
+            using (Font subtitleFont = new Font("Arial", 11, FontStyle.Bold))
+            using (Font smallFont = new Font("Arial", 8))
+            using (Font sectionFont = new Font("Arial", 10, FontStyle.Bold))
+            using (Font bodyFont = new Font("Arial", 9))
+            using (Font boldFont = new Font("Arial", 9, FontStyle.Bold))
+            using (Pen linePen = new Pen(Color.LightGray, 1))
+            using (Pen tablePen = new Pen(Color.Gray, 0.7f))
             {
-                float x = e.MarginBounds.Left;
-                float y = e.MarginBounds.Top;
-                float lineHeight = receiptFont.GetHeight(e.Graphics) + 5;
+                StringFormat centerFormat = new StringFormat();
+                centerFormat.Alignment = StringAlignment.Center;
 
-                string separator = new string('=', 46);
+                StringFormat rightFormat = new StringFormat();
+                rightFormat.Alignment = StringAlignment.Far;
 
-                string receiptNumber = "OR-" +
-                    DateTime.Now.Year + "-" +
+                // =========================
+                // HEADER
+                // =========================
+
+                DrawCenteredText(g, "OFFICIAL RECEIPT",
+                    titleFont, Brushes.Black, left, width, y);
+
+                y += 30;
+
+                DrawCenteredText(g, "ENROLLMENT SYSTEM",
+                    subtitleFont, Brushes.Black, left, width, y);
+
+                y += 20;
+
+                DrawCenteredText(g, "CASHIER'S COPY",
+                    smallFont, Brushes.Black, left, width, y);
+
+                y += 18;
+
+                g.DrawLine(linePen, left, y, right, y);
+                y += 15;
+
+                // =========================
+                // STUDENT INFORMATION
+                // =========================
+
+                g.DrawString("Student Information",
+                    sectionFont, Brushes.Black, left, y);
+
+                y += 22;
+
+                g.DrawString("Student Name:",
+                    bodyFont, Brushes.Black, left, y);
+
+                g.DrawString(
+                    receiptData.StudentName ?? "",
+                    bodyFont, Brushes.Black, left + 105, y);
+
+                y += 18;
+
+                g.DrawString("Student ID:",
+                    bodyFont, Brushes.Black, left, y);
+
+                g.DrawString(
+                    receiptData.StudentId.ToString(),
+                    bodyFont, Brushes.Black, left + 105, y);
+
+                y += 18;
+
+                g.DrawString("Payment Date:",
+                    bodyFont, Brushes.Black, left, y);
+
+                g.DrawString(
+                    Convert.ToDateTime(receiptData.PaymentDate)
+                        .ToString("MMMM dd, yyyy hh:mm tt"),
+                    bodyFont, Brushes.Black, left + 105, y);
+
+                y += 18;
+
+                g.DrawLine(linePen, left, y, right, y);
+                y += 15;
+
+                // =========================
+                // PAYMENT DETAILS
+                // =========================
+
+                g.DrawString("Payment Details",
+                    sectionFont, Brushes.Black, left, y);
+
+                y += 22;
+
+                string receiptNumber =
+                    "OR-" +
+                    Convert.ToDateTime(receiptData.PaymentDate).Year +
+                    "-" +
                     receiptData.PaymentId.ToString("D6");
 
-                string[] receiptLines =
-                {
-            separator,
-            CenterText("OFFICIAL RECEIPT", 46),
-            CenterText("Enrollment System - Cashier", 46),
-            separator,
-            "",
-            "Receipt No.: " + receiptNumber,
-            "Date: " + receiptData.PaymentDate,
-            "Student ID: " + receiptData.StudentId,
-            "Student Name: " + receiptData.StudentName,
-            "",
-            separator,
-            "Previous Balance:    " + receiptData.PreviousBalance.ToString("N2"),
-            "Amount Paid:         " + receiptData.Amount.ToString("N2"),
-            "Payment Scheme:      " + receiptData.PaymentMethod,
-            "Remaining Balance:   " + receiptData.RemainingBalance.ToString("N2"),
-            separator,
-            "Reference Notes:",
-            string.IsNullOrWhiteSpace(receiptData.ReferenceNumber)
-                ? "N/A" : receiptData.ReferenceNumber,
-            "",
-            separator,
-            CenterText("Thank you!", 46),
-            separator
-        };
+                g.DrawString("Receipt No.:",
+                    bodyFont, Brushes.Black, left, y);
 
-                foreach (string line in receiptLines)
-                {
-                    e.Graphics.DrawString(
-                        line, receiptFont, Brushes.Black, x, y);
+                g.DrawString(receiptNumber,
+                    bodyFont, Brushes.Black, left + 105, y);
 
-                    y += lineHeight;
+                y += 18;
+
+                g.DrawString("Previous Balance:",
+                    bodyFont, Brushes.Black, left, y);
+
+                g.DrawString(
+                    "PHP " + receiptData.PreviousBalance.ToString("N2"),
+                    bodyFont, Brushes.Black, left + 105, y);
+
+                y += 18;
+
+                g.DrawString("Amount Received:",
+                    bodyFont, Brushes.Black, left, y);
+
+                g.DrawString(
+                    "PHP " + receiptData.Amount.ToString("N2"),
+                    bodyFont, Brushes.Black, left + 105, y);
+
+                y += 18;
+
+                g.DrawString("Payment Method:",
+                    bodyFont, Brushes.Black, left, y);
+
+                g.DrawString(
+                    receiptData.PaymentMethod ?? "",
+                    bodyFont, Brushes.Black, left + 105, y);
+
+                y += 18;
+
+                g.DrawString("Remaining Balance:",
+                    bodyFont, Brushes.Black, left, y);
+
+                g.DrawString(
+                    "PHP " + receiptData.RemainingBalance.ToString("N2"),
+                    bodyFont, Brushes.Black, left + 105, y);
+
+                y += 18;
+
+                g.DrawLine(linePen, left, y, right, y);
+                y += 15;
+
+                // =========================
+                // PAYMENT ALLOCATION TABLE
+                // =========================
+
+                g.DrawString("Payment Allocation",
+                    sectionFont, Brushes.Black, left, y);
+
+                y += 22;
+
+                float col1 = left;
+                float col2 = left + (width * 0.70f);
+                float tableWidth = width;
+                float rowHeight = 23;
+
+                // Table Header
+                g.DrawRectangle(tablePen,
+                    left, y, tableWidth, rowHeight);
+
+                g.DrawString("Charge Description",
+                    boldFont, Brushes.Black,
+                    col1 + 5, y + 5);
+
+                g.DrawString("Amount Paid",
+                    boldFont, Brushes.Black,
+                    col2 + 5, y + 5);
+
+                g.DrawLine(tablePen,
+                    col2, y, col2, y + rowHeight);
+
+                y += rowHeight;
+
+                // Payment row
+                g.DrawRectangle(tablePen,
+                    left, y, tableWidth, rowHeight);
+
+                g.DrawString("Tuition / School Payment",
+                    bodyFont, Brushes.Black,
+                    col1 + 5, y + 5);
+
+                g.DrawString(
+                    "PHP " + receiptData.Amount.ToString("N2"),
+                    bodyFont, Brushes.Black,
+                    col2 + 5, y + 5);
+
+                g.DrawLine(tablePen,
+                    col2, y, col2, y + rowHeight);
+
+                y += rowHeight;
+
+                // Total row
+                g.DrawRectangle(tablePen,
+                    left, y, tableWidth, rowHeight);
+
+                g.DrawString("TOTAL AMOUNT RECEIVED:",
+                    boldFont, Brushes.Black,
+                    col1 + 5, y + 5);
+
+                g.DrawString(
+                    "PHP " + receiptData.Amount.ToString("N2"),
+                    boldFont, Brushes.Black,
+                    col2 + 5, y + 5);
+
+                g.DrawLine(tablePen,
+                    col2, y, col2, y + rowHeight);
+
+                y += rowHeight + 20;
+
+                // =========================
+                // REFERENCE NUMBER
+                // =========================
+
+                if (!string.IsNullOrWhiteSpace(
+                    receiptData.ReferenceNumber))
+                {
+                    g.DrawString("Reference Number:",
+                        bodyFont, Brushes.Black, left, y);
+
+                    y += 18;
+
+                    g.DrawString(
+                        receiptData.ReferenceNumber,
+                        bodyFont, Brushes.Black, left, y);
+
+                    y += 20;
                 }
-            }
 
-            e.HasMorePages = false;
+                g.DrawLine(linePen, left, y, right, y);
+                y += 20;
+
+                // =========================
+                // FOOTER
+                // =========================
+
+                DrawCenteredText(g, "Thank you!",
+                    sectionFont, Brushes.Black, left, width, y);
+
+                y += 20;
+
+                DrawCenteredText(g, "Enrollment System - Cashier",
+                    smallFont, Brushes.Black, left, width, y);
+
+                e.HasMorePages = false;
+            }
         }
 
-       
+
+        private void DrawCenteredText(
+            Graphics g,
+            string text,
+            Font font,
+            Brush brush,
+            float left,
+            float width,
+            float y)
+        {
+            using (StringFormat format = new StringFormat())
+            {
+                format.Alignment = StringAlignment.Center;
+
+                g.DrawString(
+                    text,
+                    font,
+                    brush,
+                    new RectangleF(left, y, width, 30),
+                    format);
+            }
+        }
+
+
     }
-    
+
 }
