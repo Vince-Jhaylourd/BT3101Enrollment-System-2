@@ -39,7 +39,9 @@ namespace BusinessLogic
                     UserId INTEGER PRIMARY KEY AUTOINCREMENT,
                     Username TEXT NOT NULL,
                     Password TEXT NOT NULL,
-                    Role TEXT NOT NULL
+                    Role TEXT NOT NULL,
+                    RecoveryCodeHash TEXT NULL,
+                    RecoveryCodeSalt TEXT NULL
                 );
 
                 INSERT OR IGNORE INTO Users
@@ -164,7 +166,6 @@ namespace BusinessLogic
                 );
 
 
-                -- ASSESSMENT CHARGES
                 CREATE TABLE IF NOT EXISTS AssessmentCharges
                 (
                     ChargeId INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -187,7 +188,6 @@ namespace BusinessLogic
                 );
 
 
-                -- PAYMENT ALLOCATIONS
                 CREATE TABLE IF NOT EXISTS PaymentAllocations
                 (
                     AllocationId INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -206,7 +206,6 @@ namespace BusinessLogic
                 );
 
 
-                -- INDEXES
                 CREATE INDEX IF NOT EXISTS IX_Enrollments_Student
                 ON Enrollments(StudentId);
 
@@ -232,7 +231,18 @@ namespace BusinessLogic
                     command.ExecuteNonQuery();
                 }
 
-                // EXISTING DATABASE MIGRATIONS
+                // USERS TABLE MIGRATIONS
+
+                EnsureColumnExists(
+                    connection, "Users",
+                    "RecoveryCodeHash", "TEXT NULL");
+
+                EnsureColumnExists(
+                    connection, "Users",
+                    "RecoveryCodeSalt", "TEXT NULL");
+
+
+                // STUDENT TABLE MIGRATIONS
 
                 EnsureColumnExists(
                     connection, "Students",
