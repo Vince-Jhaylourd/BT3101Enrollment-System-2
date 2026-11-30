@@ -50,11 +50,7 @@ namespace UI
                 lblTotalofSectionsValue.Text =
                     totalSections.ToString();
 
-                lblCollectionsValue.Text =
-                    "₱" + collectionsToday.ToString("N2");
-
-                lblOutstandingBalanceValue.Text =
-                    "₱" + outstandingBalance.ToString("N2");
+                
             }
             catch (Exception ex)
             {
