@@ -339,8 +339,10 @@
             // 
             this.cmbPaymentScheme.FormattingEnabled = true;
             this.cmbPaymentScheme.Items.AddRange(new object[] {
-            "Full",
-            "Installment"});
+            "Cash",
+            "GCash",
+            "Maya",
+            "Bank Transfer"});
             this.cmbPaymentScheme.Location = new System.Drawing.Point(33, 128);
             this.cmbPaymentScheme.Margin = new System.Windows.Forms.Padding(4);
             this.cmbPaymentScheme.Name = "cmbPaymentScheme";
@@ -384,9 +386,9 @@
             this.label13.Location = new System.Drawing.Point(17, 108);
             this.label13.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(113, 16);
+            this.label13.Size = new System.Drawing.Size(108, 16);
             this.label13.TabIndex = 26;
-            this.label13.Text = "Payment Scheme";
+            this.label13.Text = "Payment Method";
             // 
             // label16
             // 

@@ -26,6 +26,19 @@ namespace UI
         public CashierCashieringPayment()
         {
             InitializeComponent();
+
+            // PAYMENT METHODS
+            cmbPaymentScheme.DropDownStyle =
+                ComboBoxStyle.DropDownList;
+
+            cmbPaymentScheme.Items.Clear();
+            cmbPaymentScheme.Items.Add("Cash");
+            cmbPaymentScheme.Items.Add("GCash");
+            cmbPaymentScheme.Items.Add("Maya");
+            cmbPaymentScheme.Items.Add("Bank Transfer");
+
+            cmbPaymentScheme.SelectedIndex = -1;
+
             LoadStudents();
             ResetAllocationLabels();
             ResetChargeStatusLabels();
@@ -45,14 +58,18 @@ namespace UI
 
         private void btnSearchStudent_Click(object sender, EventArgs e)
         {
-            CashierSearchStudent searchForm = new CashierSearchStudent();
+            CashierSearchStudent searchForm =
+                new CashierSearchStudent();
+
             searchForm.Show();
             this.Hide();
         }
 
         private void btnPaymentHistory_Click(object sender, EventArgs e)
         {
-            CashierPaymentHistory historyForm = new CashierPaymentHistory();
+            CashierPaymentHistory historyForm =
+                new CashierPaymentHistory();
+
             historyForm.Show();
             this.Hide();
         }
@@ -124,8 +141,9 @@ namespace UI
 
             decimal amount;
 
-            if (!decimal.TryParse(txtPaymentAmount.Text.Trim(), out amount)
-                || amount <= 0)
+            if (!decimal.TryParse(
+                txtPaymentAmount.Text.Trim(),
+                out amount) || amount <= 0)
             {
                 MessageBox.Show(
                     "Please enter a valid payment amount.",
@@ -143,7 +161,9 @@ namespace UI
             }
 
             StudentAccount account =
-                _assessmentRepository.GetStudentAccount(selectedStudentId);
+                _assessmentRepository.GetStudentAccount(
+                    selectedStudentId
+                );
 
             if (account == null)
             {
@@ -195,7 +215,9 @@ namespace UI
             }
 
             int assessmentId =
-                _paymentRepository.GetAssessmentId(selectedStudentId);
+                _paymentRepository.GetAssessmentId(
+                    selectedStudentId
+                );
 
             if (assessmentId == 0)
             {
@@ -238,7 +260,6 @@ namespace UI
 
                 RefreshStudentAccount();
 
-                // Refresh actual payment statuses after saving.
                 UpdateChargeStatusLabels();
 
                 txtPaymentAmount.Clear();
@@ -257,7 +278,9 @@ namespace UI
                 if (receiptResult == DialogResult.Yes)
                 {
                     receiptData =
-                        _paymentRepository.GetPaymentReceipt(currentPaymentId);
+                        _paymentRepository.GetPaymentReceipt(
+                            currentPaymentId
+                        );
 
                     if (receiptData != null)
                     {
@@ -290,7 +313,9 @@ namespace UI
                 return;
 
             StudentAccount account =
-                _assessmentRepository.GetStudentAccount(selectedStudentId);
+                _assessmentRepository.GetStudentAccount(
+                    selectedStudentId
+                );
 
             if (account != null)
             {
@@ -337,13 +362,17 @@ namespace UI
             try
             {
                 int assessmentId =
-                    _paymentRepository.GetAssessmentId(selectedStudentId);
+                    _paymentRepository.GetAssessmentId(
+                        selectedStudentId
+                    );
 
                 if (assessmentId <= 0)
                     return;
 
                 var statuses =
-                    _paymentRepository.GetChargePaymentStatuses(assessmentId);
+                    _paymentRepository.GetChargePaymentStatuses(
+                        assessmentId
+                    );
 
                 foreach (var item in statuses)
                 {
@@ -400,7 +429,9 @@ namespace UI
             try
             {
                 int assessmentId =
-                    _paymentRepository.GetAssessmentId(selectedStudentId);
+                    _paymentRepository.GetAssessmentId(
+                        selectedStudentId
+                    );
 
                 if (assessmentId <= 0)
                     return;
@@ -514,8 +545,10 @@ namespace UI
             }
 
             using (Font font = new Font("Consolas", 9))
-            using (Font boldFont = new Font("Consolas", 9, FontStyle.Bold))
-            using (Font titleFont = new Font("Consolas", 13, FontStyle.Bold))
+            using (Font boldFont = new Font(
+                "Consolas", 9, FontStyle.Bold))
+            using (Font titleFont = new Font(
+                "Consolas", 13, FontStyle.Bold))
             {
                 float x = e.MarginBounds.Left;
                 float y = e.MarginBounds.Top;
@@ -527,33 +560,55 @@ namespace UI
                     "OR-" + DateTime.Now.Year + "-" +
                     receiptData.PaymentId.ToString("D6");
 
-                Action<string, Font> printLine = (text, selectedFont) =>
-                {
-                    e.Graphics.DrawString(
-                        text,
-                        selectedFont,
-                        Brushes.Black,
-                        x,
-                        y
-                    );
+                Action<string, Font> printLine =
+                    (text, selectedFont) =>
+                    {
+                        e.Graphics.DrawString(
+                            text,
+                            selectedFont,
+                            Brushes.Black,
+                            x,
+                            y
+                        );
 
-                    y += lineHeight;
-                };
+                        y += lineHeight;
+                    };
 
                 // RECEIPT HEADER
                 printLine(separator, font);
-                printLine(CenterText("OFFICIAL RECEIPT", 48), titleFont);
-                printLine(CenterText("ENROLLMENT SYSTEM", 48), boldFont);
-                printLine(CenterText("CASHIER'S COPY", 48), font);
+                printLine(
+                    CenterText("OFFICIAL RECEIPT", 48),
+                    titleFont
+                );
+                printLine(
+                    CenterText("ENROLLMENT SYSTEM", 48),
+                    boldFont
+                );
+                printLine(
+                    CenterText("CASHIER'S COPY", 48),
+                    font
+                );
                 printLine(separator, font);
 
                 // STUDENT INFORMATION
                 printLine("", font);
                 printLine("STUDENT INFORMATION", boldFont);
-                printLine("Student Name : " + receiptData.StudentName, font);
-                printLine("Student ID   : " + receiptData.StudentId, font);
-                printLine("LRN          : " + receiptData.LRN, font);
-                printLine("Payment Date : " + receiptData.PaymentDate, font);
+                printLine(
+                    "Student Name : " + receiptData.StudentName,
+                    font
+                );
+                printLine(
+                    "Student ID   : " + receiptData.StudentId,
+                    font
+                );
+                printLine(
+                    "LRN          : " + receiptData.LRN,
+                    font
+                );
+                printLine(
+                    "Payment Date : " + receiptData.PaymentDate,
+                    font
+                );
 
                 // PAYMENT DETAILS
                 printLine("", font);
@@ -561,7 +616,10 @@ namespace UI
                 printLine("PAYMENT DETAILS", boldFont);
                 printLine(separator, font);
 
-                printLine("Receipt No.       : " + receiptNumber, font);
+                printLine(
+                    "Receipt No.       : " + receiptNumber,
+                    font
+                );
 
                 printLine(
                     "Previous Balance  : PHP " +
@@ -587,8 +645,6 @@ namespace UI
                 printLine("PAYMENT ALLOCATION", boldFont);
                 printLine(separator, font);
 
-                decimal totalAllocated = 0;
-
                 if (receiptData.Allocations != null)
                 {
                     foreach (var allocation in receiptData.Allocations)
@@ -601,7 +657,9 @@ namespace UI
                         }
 
                         string chargeName =
-                            GetChargeDisplayName(allocation.ChargeName);
+                            GetChargeDisplayName(
+                                allocation.ChargeName
+                            );
 
                         string appliedAmount =
                             allocation.AppliedAmount.ToString("N2");
@@ -610,8 +668,6 @@ namespace UI
                             chargeName + " : PHP " + appliedAmount,
                             font
                         );
-
-                        totalAllocated += allocation.AppliedAmount;
                     }
                 }
 
@@ -625,9 +681,15 @@ namespace UI
 
                 printLine("", font);
                 printLine(separator, font);
-                printLine(CenterText("Thank you!", 48), boldFont);
                 printLine(
-                    CenterText("Please keep this receipt for your records.", 48),
+                    CenterText("Thank you!", 48),
+                    boldFont
+                );
+                printLine(
+                    CenterText(
+                        "Please keep this receipt for your records.",
+                        48
+                    ),
                     font
                 );
                 printLine(separator, font);
