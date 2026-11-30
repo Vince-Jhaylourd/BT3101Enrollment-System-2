@@ -632,9 +632,11 @@ namespace BusinessLogic.Repository
             }
         }
 
-        // GET PAYMENT RECEIPT
+        // GET PAYMENT RECEIPT INCLUDING ACTUAL PAYMENT ALLOCATIONS
         public PaymentReceipt GetPaymentReceipt(int paymentId)
         {
+            PaymentReceipt receipt = null;
+
             using (var connection = _database.GetConnection())
             {
                 connection.Open();
@@ -672,16 +674,12 @@ namespace BusinessLogic.Repository
                         ) AS RemainingBalance
 
                     FROM Payments p
-
                     INNER JOIN Assessments a
                         ON p.AssessmentId = a.AssessmentId
-
                     INNER JOIN Enrollments e
                         ON a.EnrollmentId = e.EnrollmentId
-
                     INNER JOIN Students s
                         ON e.StudentId = s.StudentId
-
                     WHERE p.PaymentId = @PaymentId;";
 
                 using (var command = connection.CreateCommand())
@@ -694,7 +692,7 @@ namespace BusinessLogic.Repository
                         if (!reader.Read())
                             return null;
 
-                        return new PaymentReceipt
+                        receipt = new PaymentReceipt
                         {
                             PaymentId = Convert.ToInt32(reader["PaymentId"]),
                             PaymentDate = Convert.ToString(reader["PaymentDate"]),
@@ -714,7 +712,49 @@ namespace BusinessLogic.Repository
                         };
                     }
                 }
+
+                // GET ONLY THE AMOUNTS ALLOCATED TO THIS SPECIFIC PAYMENT
+                string allocationSql = @"
+                    SELECT
+                        c.ChargeName,
+                        SUM(pa.Amount) AS AppliedAmount
+                    FROM PaymentAllocations pa
+                    INNER JOIN AssessmentCharges c
+                        ON pa.ChargeId = c.ChargeId
+                    WHERE pa.PaymentId = @PaymentId
+                    GROUP BY c.ChargeId, c.ChargeName
+                    HAVING SUM(pa.Amount) > 0
+                    ORDER BY
+                        CASE c.ChargeName
+                            WHEN 'Mandatory Fees' THEN 0
+                            WHEN 'Quarter 1' THEN 1
+                            WHEN 'Quarter 2' THEN 2
+                            WHEN 'Quarter 3' THEN 3
+                            WHEN 'Quarter 4' THEN 4
+                            ELSE 5
+                        END;";
+
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = allocationSql;
+                    command.Parameters.AddWithValue("@PaymentId", paymentId);
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            receipt.Allocations.Add(
+                                new PaymentReceiptAllocation
+                                {
+                                    ChargeName = Convert.ToString(reader["ChargeName"]),
+                                    AppliedAmount = Convert.ToDecimal(reader["AppliedAmount"])
+                                });
+                        }
+                    }
+                }
             }
+
+            return receipt;
         }
 
         // GET PAYMENT HISTORY
@@ -813,6 +853,7 @@ namespace BusinessLogic.Repository
             }
         }
 
+        // GET CHARGE PAYMENT STATUSES
         public Dictionary<string, string> GetChargePaymentStatuses(int assessmentId)
         {
             var statuses = new Dictionary<string, string>();
@@ -822,15 +863,15 @@ namespace BusinessLogic.Repository
                 connection.Open();
 
                 string query = @"
-            SELECT
-                c.ChargeName,
-                c.FinalAmount,
-                COALESCE(SUM(pa.Amount), 0) AS TotalPaid
-            FROM AssessmentCharges c
-            LEFT JOIN PaymentAllocations pa
-                ON c.ChargeId = pa.ChargeId
-            WHERE c.AssessmentId = @AssessmentId
-            GROUP BY c.ChargeId, c.ChargeName, c.FinalAmount;";
+                    SELECT
+                        c.ChargeName,
+                        c.FinalAmount,
+                        COALESCE(SUM(pa.Amount), 0) AS TotalPaid
+                    FROM AssessmentCharges c
+                    LEFT JOIN PaymentAllocations pa
+                        ON c.ChargeId = pa.ChargeId
+                    WHERE c.AssessmentId = @AssessmentId
+                    GROUP BY c.ChargeId, c.ChargeName, c.FinalAmount;";
 
                 using (var command = connection.CreateCommand())
                 {
@@ -866,6 +907,5 @@ namespace BusinessLogic.Repository
 
             return statuses;
         }
-
     }
 }
