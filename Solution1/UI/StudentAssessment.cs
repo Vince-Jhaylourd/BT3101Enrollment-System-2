@@ -20,6 +20,7 @@ namespace UI
         private readonly SectionRepository _sectionRepository;
 
         private int selectedStudentId = 0;
+        private string selectedEnrollmentSchoolYear = string.Empty;
 
         public StudentAssessment()
         {
@@ -29,7 +30,107 @@ namespace UI
             _assessmentRepository = new AssessmentRepository();
             _sectionRepository = new SectionRepository();
 
+            WireDropButton();
             LoadStudents();
+            CustomizeStudentGrid();
+            PopulateEnrollmentStatusColumn();
+        }
+
+        // CONNECT DROP BUTTON
+        private void WireDropButton()
+        {
+            foreach (Control control in GetAllControls(this))
+            {
+                Button dropButton = control as Button;
+
+                if (dropButton != null &&
+                    (dropButton.Name.IndexOf(
+                        "drop",
+                        StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     dropButton.Text.Trim().Equals(
+                        "DROP",
+                        StringComparison.OrdinalIgnoreCase)))
+                {
+                    dropButton.Click -= btnDrop_Click;
+                    dropButton.Click += btnDrop_Click;
+                }
+            }
+        }
+
+        private IEnumerable<Control> GetAllControls(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                yield return child;
+
+                foreach (Control nested in GetAllControls(child))
+                    yield return nested;
+            }
+        }
+
+        // DROP BUTTON
+        private void btnDrop_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (selectedStudentId <= 0)
+                {
+                    MessageBox.Show(
+                        "Please select a student from the assessed students list first.",
+                        "No Student Selected",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                string schoolYear = selectedEnrollmentSchoolYear;
+
+                if (string.IsNullOrWhiteSpace(schoolYear))
+                    schoolYear = txtSchoolYear.Text.Trim();
+
+                if (string.IsNullOrWhiteSpace(schoolYear))
+                {
+                    MessageBox.Show(
+                        "Please select the student's school year first.",
+                        "Missing School Year",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                DialogResult confirm = MessageBox.Show(
+                    "Are you sure you want to drop this student's enrollment for school year " + schoolYear + "?",
+                    "Confirm Enrollment Drop",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (confirm != DialogResult.Yes)
+                    return;
+
+                _assessmentRepository.DropEnrollment(
+                    selectedStudentId,
+                    schoolYear);
+
+                MessageBox.Show(
+                    "The student's enrollment has been successfully marked as DROP. The enrollment history has been preserved.",
+                    "Drop Successful",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                selectedStudentId = 0;
+                selectedEnrollmentSchoolYear = string.Empty;
+
+                LoadStudents();
+                LoadAvailableSections();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to drop enrollment: " + ex.Message,
+                    "Drop Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
         // LOAD STUDENTS AND ASSESSED STUDENTS
@@ -94,8 +195,10 @@ namespace UI
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Unable to load students: " + ex.Message
-                );
+                    "Unable to load students: " + ex.Message,
+                    "Loading Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -121,13 +224,13 @@ namespace UI
             SetStudentColumn("GuardianContact", "Guardian Contact", 150);
             SetStudentColumn("Address", "Address", 280);
             SetStudentColumn("PreviousSchool", "Previous School", 250);
+
             SetStudentColumn(
                 "PreviousSchoolYear",
                 "Previous School Year",
                 170
             );
 
-            // STUDENT TYPE WILL BE THE FIRST COLUMN
             if (dgvListofStudents.Columns["StudentType"] != null)
             {
                 dgvListofStudents.Columns["StudentType"].DisplayIndex = 0;
@@ -149,7 +252,7 @@ namespace UI
             }
         }
 
-        // LOAD ALL SECTIONS, INCLUDING FULL SECTIONS
+        // LOAD ALL SECTIONS
         private void LoadAvailableSections()
         {
             try
@@ -177,8 +280,10 @@ namespace UI
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Unable to load sections: " + ex.Message
-                );
+                    "Unable to load sections: " + ex.Message,
+                    "Section Loading Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -201,6 +306,7 @@ namespace UI
             dgvListofStudents.DataSource = filteredStudents;
 
             CustomizeStudentGrid();
+            PopulateEnrollmentStatusColumn();
         }
 
         // CALCULATE ASSESSMENT
@@ -325,14 +431,12 @@ namespace UI
         {
             try
             {
-                // CHECK SELECTED STUDENT
                 if (selectedStudentId == 0)
                 {
                     MessageBox.Show("Please select a student first.");
                     return;
                 }
 
-                // CHECK GRADE LEVEL AND SCHOOL YEAR
                 string gradeLevel = cbGradelevel.Text.Trim();
                 string schoolYear = txtSchoolYear.Text.Trim();
 
@@ -348,7 +452,6 @@ namespace UI
                     return;
                 }
 
-                // CHECK STUDENT REQUIREMENTS FROM DATABASE
                 var selectedStudent = _studentRepository.GetAll()
                     .FirstOrDefault(s => s.StudentId == selectedStudentId);
 
@@ -435,7 +538,6 @@ namespace UI
                     return;
                 }
 
-                // PREVENT ENROLLMENT IN A FULL SECTION
                 if (selectedSection.IsFull)
                 {
                     MessageBox.Show(
@@ -482,16 +584,49 @@ namespace UI
                 LoadAvailableSections();
 
                 selectedStudentId = 0;
+                selectedEnrollmentSchoolYear = string.Empty;
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Unable to save assessment: " + ex.Message
-                );
+                    "Unable to save assessment: " + ex.Message,
+                    "Save Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
-        // SELECT STUDENT
+        // SELECT STUDENT// DISPLAY ENROLLMENT STATUS IN STUDENT INFORMATION GRID
+        private void PopulateEnrollmentStatusColumn()
+        {
+            if (dgvListofStudents.Columns["EnrollmentStatus"] == null)
+            {
+                DataGridViewTextBoxColumn statusColumn =
+                    new DataGridViewTextBoxColumn();
+
+                statusColumn.Name = "EnrollmentStatus";
+                statusColumn.HeaderText = "Enrollment Status";
+                statusColumn.ReadOnly = true;
+                statusColumn.Width = 140;
+
+                dgvListofStudents.Columns.Add(statusColumn);
+            }
+
+            foreach (DataGridViewRow row in dgvListofStudents.Rows)
+            {
+                if (row.IsNewRow)
+                    continue;
+
+                if (row.Cells["StudentId"].Value == null)
+                    continue;
+
+                int studentId = Convert.ToInt32(
+                    row.Cells["StudentId"].Value);
+
+                row.Cells["EnrollmentStatus"].Value =
+                    _assessmentRepository.GetLatestEnrollmentStatus(studentId);
+            }
+        }
         private void dgvListofStudents_CellClick(
             object sender, DataGridViewCellEventArgs e)
         {
@@ -501,6 +636,8 @@ namespace UI
                     dgvListofStudents.Rows[e.RowIndex]
                     .Cells["StudentId"].Value
                 );
+
+                selectedEnrollmentSchoolYear = string.Empty;
 
                 MessageBox.Show("Student selected successfully.");
             }
@@ -515,6 +652,11 @@ namespace UI
                 selectedStudentId = Convert.ToInt32(
                     dgvListofStudents1.Rows[e.RowIndex]
                     .Cells["StudentId"].Value
+                );
+
+                selectedEnrollmentSchoolYear = Convert.ToString(
+                    dgvListofStudents1.Rows[e.RowIndex]
+                    .Cells["SchoolYear"].Value
                 );
             }
         }
