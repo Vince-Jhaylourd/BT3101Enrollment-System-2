@@ -907,5 +907,212 @@ namespace BusinessLogic.Repository
 
             return statuses;
         }
+        // GET REMAINING BALANCE OF EACH CHARGE
+        public Dictionary<string, decimal> GetChargeRemainingBalances(
+            int assessmentId)
+        {
+            var balances = new Dictionary<string, decimal>();
+
+            if (assessmentId <= 0)
+                return balances;
+
+            using (var connection = _database.GetConnection())
+            {
+                connection.Open();
+
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        // CREATE CHARGES IF THEY DO NOT EXIST
+                        EnsureAssessmentCharges(
+                            connection,
+                            transaction,
+                            assessmentId
+                        );
+
+                        // ALLOCATE OLD PAYMENTS THAT HAVE NO ALLOCATION RECORDS
+                        AllocatePreviousPayments(
+                            connection,
+                            transaction,
+                            assessmentId
+                        );
+
+                        string sql = @"
+                    SELECT
+                        c.ChargeName,
+                        c.FinalAmount,
+                        COALESCE(SUM(pa.Amount), 0) AS TotalPaid
+                    FROM AssessmentCharges c
+                    LEFT JOIN PaymentAllocations pa
+                        ON c.ChargeId = pa.ChargeId
+                    WHERE c.AssessmentId = @AssessmentId
+                    GROUP BY
+                        c.ChargeId,
+                        c.ChargeName,
+                        c.FinalAmount
+                    ORDER BY
+                        CASE c.ChargeName
+                            WHEN 'Mandatory Fees' THEN 0
+                            WHEN 'Quarter 1' THEN 1
+                            WHEN 'Quarter 2' THEN 2
+                            WHEN 'Quarter 3' THEN 3
+                            WHEN 'Quarter 4' THEN 4
+                            ELSE 5
+                        END;";
+
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = transaction;
+                            command.CommandText = sql;
+                            command.Parameters.AddWithValue(
+                                "@AssessmentId",
+                                assessmentId
+                            );
+
+                            using (var reader = command.ExecuteReader())
+                            {
+                                while (reader.Read())
+                                {
+                                    string chargeName =
+                                        Convert.ToString(reader["ChargeName"]);
+
+                                    decimal finalAmount =
+                                        Convert.ToDecimal(reader["FinalAmount"]);
+
+                                    decimal totalPaid =
+                                        Convert.ToDecimal(reader["TotalPaid"]);
+
+                                    decimal remaining =
+                                        Math.Max(0m, finalAmount - totalPaid);
+
+                                    balances[chargeName] = remaining;
+                                }
+                            }
+                        }
+
+                        transaction.Commit();
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
+            }
+
+            return balances;
+        }
+        public class StatementOfAccountLine
+        {
+            public string ChargeName { get; set; }
+            public decimal RequiredAmount { get; set; }
+            public decimal AmountPaid { get; set; }
+            public decimal Balance { get; set; }
+            public string Status { get; set; }
+        }
+        // GET STATEMENT OF ACCOUNT
+        public List<StatementOfAccountLine> GetStatementOfAccount(
+            int assessmentId)
+        {
+            var result = new List<StatementOfAccountLine>();
+
+            using (var connection = _database.GetConnection())
+            {
+                connection.Open();
+
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        // CREATE CHARGES IF THEY DO NOT EXIST
+                        EnsureAssessmentCharges(
+                            connection,
+                            transaction,
+                            assessmentId
+                        );
+
+                        // ALLOCATE OLD PAYMENTS IF NEEDED
+                        AllocatePreviousPayments(
+                            connection,
+                            transaction,
+                            assessmentId
+                        );
+
+                        transaction.Commit();
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
+
+                string sql = @"
+            SELECT
+                c.ChargeName,
+                c.FinalAmount,
+                COALESCE(SUM(pa.Amount), 0) AS AmountPaid
+            FROM AssessmentCharges c
+            LEFT JOIN PaymentAllocations pa
+                ON c.ChargeId = pa.ChargeId
+            WHERE c.AssessmentId = @AssessmentId
+            GROUP BY
+                c.ChargeId,
+                c.ChargeName,
+                c.FinalAmount
+            ORDER BY
+                CASE c.ChargeName
+                    WHEN 'Mandatory Fees' THEN 0
+                    WHEN 'Quarter 1' THEN 1
+                    WHEN 'Quarter 2' THEN 2
+                    WHEN 'Quarter 3' THEN 3
+                    WHEN 'Quarter 4' THEN 4
+                    ELSE 5
+                END;";
+
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    command.Parameters.AddWithValue(
+                        "@AssessmentId", assessmentId);
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            decimal required =
+                                Convert.ToDecimal(reader["FinalAmount"]);
+
+                            decimal paid =
+                                Convert.ToDecimal(reader["AmountPaid"]);
+
+                            decimal balance =
+                                Math.Max(0, required - paid);
+
+                            string status = "UNPAID";
+
+                            if (balance <= 0)
+                                status = "PAID";
+                            else if (paid > 0)
+                                status = "PARTIALLY PAID";
+
+                            result.Add(new StatementOfAccountLine
+                            {
+                                ChargeName =
+                                    Convert.ToString(reader["ChargeName"]),
+
+                                RequiredAmount = required,
+                                AmountPaid = paid,
+                                Balance = balance,
+                                Status = status
+                            });
+                        }
+                    }
+                }
+            }
+
+            return result;
+        }
     }
 }

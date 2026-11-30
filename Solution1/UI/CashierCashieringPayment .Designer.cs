@@ -80,6 +80,7 @@
             this.label11 = new System.Windows.Forms.Label();
             this.label9 = new System.Windows.Forms.Label();
             this.label7 = new System.Windows.Forms.Label();
+            this.btnPrintSOA = new System.Windows.Forms.Button();
             this.panel2.SuspendLayout();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvStudents)).BeginInit();
@@ -430,7 +431,7 @@
             this.groupBox1.Controls.Add(this.cmbPaymentScheme);
             this.groupBox1.Controls.Add(this.label16);
             this.groupBox1.Controls.Add(this.txtReferenceNotes);
-            this.groupBox1.Location = new System.Drawing.Point(854, 357);
+            this.groupBox1.Location = new System.Drawing.Point(854, 386);
             this.groupBox1.Margin = new System.Windows.Forms.Padding(2);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Padding = new System.Windows.Forms.Padding(2);
@@ -459,7 +460,7 @@
             this.groupBox2.Controls.Add(this.label11);
             this.groupBox2.Controls.Add(this.label9);
             this.groupBox2.Controls.Add(this.label7);
-            this.groupBox2.Location = new System.Drawing.Point(256, 357);
+            this.groupBox2.Location = new System.Drawing.Point(256, 386);
             this.groupBox2.Margin = new System.Windows.Forms.Padding(2);
             this.groupBox2.Name = "groupBox2";
             this.groupBox2.Padding = new System.Windows.Forms.Padding(2);
@@ -623,11 +624,23 @@
             this.label7.TabIndex = 26;
             this.label7.Text = "Mandatory Fees";
             // 
+            // btnPrintSOA
+            // 
+            this.btnPrintSOA.BackColor = System.Drawing.Color.LawnGreen;
+            this.btnPrintSOA.Location = new System.Drawing.Point(256, 351);
+            this.btnPrintSOA.Name = "btnPrintSOA";
+            this.btnPrintSOA.Size = new System.Drawing.Size(115, 28);
+            this.btnPrintSOA.TabIndex = 31;
+            this.btnPrintSOA.Text = "Print SOA";
+            this.btnPrintSOA.UseVisualStyleBackColor = false;
+            this.btnPrintSOA.Click += new System.EventHandler(this.btnPrintSOA_Click);
+            // 
             // CashierCashieringPayment
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1480, 696);
+            this.Controls.Add(this.btnPrintSOA);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.lblRemainingBalanceValue);
             this.Controls.Add(this.groupBox1);
@@ -716,5 +729,6 @@
         private System.Windows.Forms.Label lblQuarter2Status;
         private System.Windows.Forms.Label lblQuarter1Status;
         private System.Windows.Forms.Label lblMandatoryStatus;
+        private System.Windows.Forms.Button btnPrintSOA;
     }
 }
