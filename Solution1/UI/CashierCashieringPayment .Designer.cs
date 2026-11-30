@@ -626,6 +626,7 @@
             // 
             // btnPrintSOA
             // 
+            this.btnPrintSOA.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.btnPrintSOA.BackColor = System.Drawing.Color.LawnGreen;
             this.btnPrintSOA.Location = new System.Drawing.Point(256, 351);
             this.btnPrintSOA.Name = "btnPrintSOA";
