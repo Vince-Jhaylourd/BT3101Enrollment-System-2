@@ -28,7 +28,6 @@ namespace BusinessLogic.Repository
                 case "Grade 5":
                 case "Grade 6":
                     return 20000;
-
                 default:
                     return 0;
             }
@@ -46,7 +45,6 @@ namespace BusinessLogic.Repository
                 case "Grade 5":
                 case "Grade 6":
                     return 3500;
-
                 default:
                     return 0;
             }
@@ -69,6 +67,33 @@ namespace BusinessLogic.Repository
             return tuitionFee + mandatorySchoolFees - discountAmount;
         }
 
+        // CHECK IF STUDENT HAS ANY ENROLLMENT
+        public bool HasAnyEnrollment(int studentId)
+        {
+            using (var connection = _database.GetConnection())
+            {
+                connection.Open();
+
+                string sql = @"
+                    SELECT COUNT(*)
+                    FROM Enrollments
+                    WHERE StudentId = @StudentId;";
+
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = sql;
+
+                    command.Parameters.AddWithValue(
+                        "@StudentId", studentId);
+
+                    int count = Convert.ToInt32(
+                        command.ExecuteScalar());
+
+                    return count > 0;
+                }
+            }
+        }
+
         // CREATE THE FIVE CHARGES FOR AN ASSESSMENT
         private void CreateAssessmentCharges(
             SqliteConnection connection,
@@ -83,31 +108,30 @@ namespace BusinessLogic.Repository
 
             if (tuition <= 0 || mandatoryFees <= 0)
             {
-                throw new Exception("Invalid grade level for assessment charges.");
+                throw new Exception(
+                    "Invalid grade level for assessment charges.");
             }
 
             if (discount < 0 || discount > tuition)
             {
-                throw new Exception("Invalid scholarship discount amount.");
+                throw new Exception(
+                    "Invalid scholarship discount amount.");
             }
 
-            decimal expectedTotal = tuition + mandatoryFees - discount;
+            decimal expectedTotal =
+                tuition + mandatoryFees - discount;
 
             if (Math.Abs(expectedTotal - totalFees) > 0.01m)
             {
                 throw new Exception(
-                    "Assessment total does not match the tuition, mandatory fees, and discount."
-                );
+                    "Assessment total does not match the tuition, mandatory fees, and discount.");
             }
 
-            // Divide the scholarship discount into four portions.
             decimal discountPerQuarter = Math.Round(
                 discount / 4m,
                 2,
-                MidpointRounding.AwayFromZero
-            );
+                MidpointRounding.AwayFromZero);
 
-            // Calculate the final quarter separately to handle rounding.
             decimal quarter1Discount = discountPerQuarter;
             decimal quarter2Discount = discountPerQuarter;
             decimal quarter3Discount = discountPerQuarter;
@@ -118,44 +142,39 @@ namespace BusinessLogic.Repository
                 quarter2Discount -
                 quarter3Discount;
 
-            // Mandatory fees are NOT divided into quarters.
+            // MANDATORY FEES
             InsertCharge(
                 connection, transaction, assessmentId,
                 "Mandatory Fees", "Mandatory",
-                mandatoryFees, 0, mandatoryFees
-            );
+                mandatoryFees, 0, mandatoryFees);
 
             // QUARTER 1
             InsertCharge(
                 connection, transaction, assessmentId,
                 "Quarter 1", "Tuition",
                 5000, quarter1Discount,
-                5000 - quarter1Discount
-            );
+                5000 - quarter1Discount);
 
             // QUARTER 2
             InsertCharge(
                 connection, transaction, assessmentId,
                 "Quarter 2", "Tuition",
                 5000, quarter2Discount,
-                5000 - quarter2Discount
-            );
+                5000 - quarter2Discount);
 
             // QUARTER 3
             InsertCharge(
                 connection, transaction, assessmentId,
                 "Quarter 3", "Tuition",
                 5000, quarter3Discount,
-                5000 - quarter3Discount
-            );
+                5000 - quarter3Discount);
 
             // QUARTER 4
             InsertCharge(
                 connection, transaction, assessmentId,
                 "Quarter 4", "Tuition",
                 5000, quarter4Discount,
-                5000 - quarter4Discount
-            );
+                5000 - quarter4Discount);
         }
 
         // INSERT ONE ASSESSMENT CHARGE
@@ -216,7 +235,7 @@ namespace BusinessLogic.Repository
             }
         }
 
-        // SAVE ASSESSMENT FOR AN EXISTING ENROLLMENT
+        // SAVE ASSESSMENT FOR EXISTING ENROLLMENT
         public void SaveAssessment(
             int studentId,
             string schoolYear,
@@ -261,8 +280,7 @@ namespace BusinessLogic.Repository
                                 if (!reader.Read())
                                 {
                                     throw new Exception(
-                                        "The student has no enrollment for this school year."
-                                    );
+                                        "The student has no enrollment for this school year.");
                                 }
 
                                 enrollmentId = reader.GetInt32(0);
@@ -304,8 +322,7 @@ namespace BusinessLogic.Repository
                             assessmentId,
                             gradeLevel,
                             totalFees,
-                            discount
-                        );
+                            discount);
 
                         transaction.Commit();
                     }
@@ -336,7 +353,6 @@ namespace BusinessLogic.Repository
                     {
                         int enrollmentId;
 
-                        // CREATE ENROLLMENT
                         string enrollmentSql = @"
                             INSERT INTO Enrollments
                                 (StudentId, SectionId, SchoolYear)
@@ -363,7 +379,6 @@ namespace BusinessLogic.Repository
                                 command.ExecuteScalar());
                         }
 
-                        // GET GRADE LEVEL
                         string gradeSql = @"
                             SELECT GradeLevel
                             FROM Sections
@@ -384,14 +399,12 @@ namespace BusinessLogic.Repository
                             if (result == null)
                             {
                                 throw new Exception(
-                                    "Selected section was not found."
-                                );
+                                    "Selected section was not found.");
                             }
 
                             gradeLevel = result.ToString();
                         }
 
-                        // CREATE ASSESSMENT
                         string assessmentSql = @"
                             INSERT INTO Assessments
                                 (EnrollmentId, TotalFees, Discount)
@@ -420,15 +433,13 @@ namespace BusinessLogic.Repository
                                 command.ExecuteScalar());
                         }
 
-                        // CREATE MANDATORY FEES AND FOUR QUARTERS
                         CreateAssessmentCharges(
                             connection,
                             transaction,
                             assessmentId,
                             gradeLevel,
                             totalFees,
-                            discount
-                        );
+                            discount);
 
                         transaction.Commit();
                     }
@@ -531,21 +542,15 @@ namespace BusinessLogic.Repository
                         a.Discount,
                         COALESCE(SUM(p.Amount), 0) AS TotalPaid,
                         a.TotalFees - COALESCE(SUM(p.Amount), 0) AS Balance
-
                     FROM Assessments a
-
                     INNER JOIN Enrollments e
                         ON a.EnrollmentId = e.EnrollmentId
-
                     INNER JOIN Students s
                         ON e.StudentId = s.StudentId
-
                     INNER JOIN Sections sec
                         ON e.SectionId = sec.SectionId
-
                     LEFT JOIN Payments p
                         ON a.AssessmentId = p.AssessmentId
-
                     GROUP BY
                         a.AssessmentId,
                         s.StudentId,
@@ -558,7 +563,6 @@ namespace BusinessLogic.Repository
                         e.SchoolYear,
                         a.TotalFees,
                         a.Discount
-
                     ORDER BY s.LastName, s.FirstName;";
 
                 using (var command = connection.CreateCommand())
@@ -581,17 +585,13 @@ namespace BusinessLogic.Repository
                                 MiddleName = reader.IsDBNull(4)
                                     ? ""
                                     : reader.GetString(4),
-
                                 GradeLevel = reader.GetString(5),
                                 Section = reader.GetString(6),
                                 SchoolYear = reader.GetString(7),
-
                                 TotalFees = reader.GetDouble(8),
                                 Discount = reader.GetDouble(9),
-
                                 TotalPaid = totalPaid,
                                 Balance = balance,
-
                                 PaymentStatus =
                                     balance <= 0 ? "Fully Paid" :
                                     totalPaid > 0 ? "Partially Paid" :
@@ -620,7 +620,8 @@ namespace BusinessLogic.Repository
                 {
                     command.CommandText = sql;
 
-                    return Convert.ToInt32(command.ExecuteScalar());
+                    return Convert.ToInt32(
+                        command.ExecuteScalar());
                 }
             }
         }
@@ -641,7 +642,8 @@ namespace BusinessLogic.Repository
                 {
                     command.CommandText = sql;
 
-                    return Convert.ToInt32(command.ExecuteScalar());
+                    return Convert.ToInt32(
+                        command.ExecuteScalar());
                 }
             }
         }
@@ -656,13 +658,15 @@ namespace BusinessLogic.Repository
                 string sql = @"
                     SELECT COALESCE(SUM(Amount), 0)
                     FROM Payments
-                    WHERE DATE(PaymentDate) = DATE('now', 'localtime');";
+                    WHERE DATE(PaymentDate) =
+                          DATE('now', 'localtime');";
 
                 using (var command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
 
-                    return Convert.ToDecimal(command.ExecuteScalar());
+                    return Convert.ToDecimal(
+                        command.ExecuteScalar());
                 }
             }
         }
@@ -691,7 +695,8 @@ namespace BusinessLogic.Repository
                 {
                     command.CommandText = sql;
 
-                    return Convert.ToDecimal(command.ExecuteScalar());
+                    return Convert.ToDecimal(
+                        command.ExecuteScalar());
                 }
             }
         }
@@ -706,41 +711,30 @@ namespace BusinessLogic.Repository
                 string sql = @"
                     SELECT
                         s.StudentId,
-
                         CASE
                             WHEN a.AssessmentId IS NULL
                                 THEN 'Not Enrolled'
-
-                            WHEN a.TotalFees - COALESCE(SUM(p.Amount), 0) <= 0
+                            WHEN a.TotalFees -
+                                 COALESCE(SUM(p.Amount), 0) <= 0
                                 THEN 'Fully Paid'
-
                             WHEN COALESCE(SUM(p.Amount), 0) > 0
                                 THEN 'Partially Paid'
-
                             ELSE 'Unpaid'
                         END AS EnrollmentStatus,
-
                         COALESCE(a.TotalFees, 0) AS TotalAssessment,
                         COALESCE(SUM(p.Amount), 0) AS TotalPaid,
-
                         COALESCE(
                             a.TotalFees - COALESCE(SUM(p.Amount), 0),
                             0
                         ) AS CurrentBalance
-
                     FROM Students s
-
                     LEFT JOIN Enrollments e
                         ON s.StudentId = e.StudentId
-
                     LEFT JOIN Assessments a
                         ON e.EnrollmentId = a.EnrollmentId
-
                     LEFT JOIN Payments p
                         ON a.AssessmentId = p.AssessmentId
-
                     WHERE s.StudentId = @StudentId
-
                     GROUP BY
                         s.StudentId,
                         a.AssessmentId,
@@ -761,16 +755,12 @@ namespace BusinessLogic.Repository
                             {
                                 StudentId = Convert.ToInt32(
                                     reader["StudentId"]),
-
                                 EnrollmentStatus =
                                     reader["EnrollmentStatus"].ToString(),
-
                                 TotalAssessment = Convert.ToDecimal(
                                     reader["TotalAssessment"]),
-
                                 TotalPaid = Convert.ToDecimal(
                                     reader["TotalPaid"]),
-
                                 CurrentBalance = Convert.ToDecimal(
                                     reader["CurrentBalance"])
                             };

@@ -51,19 +51,11 @@
             this.panel6 = new System.Windows.Forms.Panel();
             this.lblTotalofSectionsValue = new System.Windows.Forms.Label();
             this.lblSections = new System.Windows.Forms.Label();
-            this.panel7 = new System.Windows.Forms.Panel();
-            this.lblCollectionsValue = new System.Windows.Forms.Label();
-            this.lblCollectionToday = new System.Windows.Forms.Label();
-            this.panel8 = new System.Windows.Forms.Panel();
-            this.lblOutstandingBalanceValue = new System.Windows.Forms.Label();
-            this.lblOutstandingBalance = new System.Windows.Forms.Label();
             this.panel1.SuspendLayout();
             this.panel3.SuspendLayout();
             this.panel4.SuspendLayout();
             this.panel5.SuspendLayout();
             this.panel6.SuspendLayout();
-            this.panel7.SuspendLayout();
-            this.panel8.SuspendLayout();
             this.SuspendLayout();
             // 
             // panel1
@@ -77,27 +69,28 @@
             this.panel1.Controls.Add(this.label3);
             this.panel1.Controls.Add(this.label2);
             this.panel1.Controls.Add(this.btnHome);
-            this.panel1.Location = new System.Drawing.Point(1, 2);
-            this.panel1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Left;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
+            this.panel1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(267, 720);
+            this.panel1.Size = new System.Drawing.Size(225, 696);
             this.panel1.TabIndex = 8;
             // 
             // panel2
             // 
-            this.panel2.Location = new System.Drawing.Point(264, 0);
-            this.panel2.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.panel2.Location = new System.Drawing.Point(198, 0);
+            this.panel2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(1055, 57);
+            this.panel2.Size = new System.Drawing.Size(791, 46);
             this.panel2.TabIndex = 23;
             // 
             // btnStudentInformationReport
             // 
             this.btnStudentInformationReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnStudentInformationReport.Location = new System.Drawing.Point(12, 385);
-            this.btnStudentInformationReport.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnStudentInformationReport.Location = new System.Drawing.Point(11, 409);
+            this.btnStudentInformationReport.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnStudentInformationReport.Name = "btnStudentInformationReport";
-            this.btnStudentInformationReport.Size = new System.Drawing.Size(237, 42);
+            this.btnStudentInformationReport.Size = new System.Drawing.Size(201, 42);
             this.btnStudentInformationReport.TabIndex = 15;
             this.btnStudentInformationReport.Text = "Student Information Report";
             this.btnStudentInformationReport.UseVisualStyleBackColor = true;
@@ -106,10 +99,10 @@
             // btnSearchStudentAccount
             // 
             this.btnSearchStudentAccount.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSearchStudentAccount.Location = new System.Drawing.Point(12, 318);
-            this.btnSearchStudentAccount.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnSearchStudentAccount.Location = new System.Drawing.Point(11, 334);
+            this.btnSearchStudentAccount.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnSearchStudentAccount.Name = "btnSearchStudentAccount";
-            this.btnSearchStudentAccount.Size = new System.Drawing.Size(237, 42);
+            this.btnSearchStudentAccount.Size = new System.Drawing.Size(201, 42);
             this.btnSearchStudentAccount.TabIndex = 15;
             this.btnSearchStudentAccount.Text = "Search Student Account";
             this.btnSearchStudentAccount.UseVisualStyleBackColor = true;
@@ -118,10 +111,10 @@
             // btnStudentAssesssment
             // 
             this.btnStudentAssesssment.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnStudentAssesssment.Location = new System.Drawing.Point(12, 258);
-            this.btnStudentAssesssment.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnStudentAssesssment.Location = new System.Drawing.Point(11, 254);
+            this.btnStudentAssesssment.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnStudentAssesssment.Name = "btnStudentAssesssment";
-            this.btnStudentAssesssment.Size = new System.Drawing.Size(237, 42);
+            this.btnStudentAssesssment.Size = new System.Drawing.Size(201, 42);
             this.btnStudentAssesssment.TabIndex = 15;
             this.btnStudentAssesssment.Text = "Student Assesssment";
             this.btnStudentAssesssment.UseVisualStyleBackColor = true;
@@ -130,10 +123,10 @@
             // btnStudentMaintenance
             // 
             this.btnStudentMaintenance.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnStudentMaintenance.Location = new System.Drawing.Point(12, 198);
-            this.btnStudentMaintenance.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnStudentMaintenance.Location = new System.Drawing.Point(11, 181);
+            this.btnStudentMaintenance.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnStudentMaintenance.Name = "btnStudentMaintenance";
-            this.btnStudentMaintenance.Size = new System.Drawing.Size(237, 42);
+            this.btnStudentMaintenance.Size = new System.Drawing.Size(201, 42);
             this.btnStudentMaintenance.TabIndex = 17;
             this.btnStudentMaintenance.Text = "Student Maintenance";
             this.btnStudentMaintenance.UseVisualStyleBackColor = true;
@@ -144,9 +137,10 @@
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 16.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label3.ForeColor = System.Drawing.Color.White;
-            this.label3.Location = new System.Drawing.Point(60, 59);
+            this.label3.Location = new System.Drawing.Point(45, 48);
+            this.label3.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(136, 32);
+            this.label3.Size = new System.Drawing.Size(109, 26);
             this.label3.TabIndex = 16;
             this.label3.Text = "SYSTEM";
             // 
@@ -155,19 +149,20 @@
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 16.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label2.ForeColor = System.Drawing.Color.White;
-            this.label2.Location = new System.Drawing.Point(25, 27);
+            this.label2.Location = new System.Drawing.Point(19, 22);
+            this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(216, 32);
+            this.label2.Size = new System.Drawing.Size(171, 26);
             this.label2.TabIndex = 15;
             this.label2.Text = "ENROLLMENT";
             // 
             // btnHome
             // 
             this.btnHome.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnHome.Location = new System.Drawing.Point(12, 138);
-            this.btnHome.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnHome.Location = new System.Drawing.Point(9, 105);
+            this.btnHome.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnHome.Name = "btnHome";
-            this.btnHome.Size = new System.Drawing.Size(237, 42);
+            this.btnHome.Size = new System.Drawing.Size(201, 42);
             this.btnHome.TabIndex = 8;
             this.btnHome.Text = "Home";
             this.btnHome.UseVisualStyleBackColor = true;
@@ -178,21 +173,23 @@
             this.panel3.BackColor = System.Drawing.SystemColors.ButtonFace;
             this.panel3.Controls.Add(this.buttonLogOut);
             this.panel3.Controls.Add(this.label1);
-            this.panel3.Location = new System.Drawing.Point(265, 0);
-            this.panel3.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.panel3.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel3.Location = new System.Drawing.Point(225, 0);
+            this.panel3.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(1052, 59);
+            this.panel3.Size = new System.Drawing.Size(1255, 61);
             this.panel3.TabIndex = 23;
             // 
             // buttonLogOut
             // 
             this.buttonLogOut.BackColor = System.Drawing.Color.Red;
+            this.buttonLogOut.Dock = System.Windows.Forms.DockStyle.Right;
             this.buttonLogOut.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.buttonLogOut.ForeColor = System.Drawing.Color.Black;
-            this.buttonLogOut.Location = new System.Drawing.Point(891, 11);
-            this.buttonLogOut.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.buttonLogOut.Location = new System.Drawing.Point(1143, 0);
+            this.buttonLogOut.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.buttonLogOut.Name = "buttonLogOut";
-            this.buttonLogOut.Size = new System.Drawing.Size(149, 42);
+            this.buttonLogOut.Size = new System.Drawing.Size(112, 61);
             this.buttonLogOut.TabIndex = 18;
             this.buttonLogOut.Text = "Log out";
             this.buttonLogOut.UseVisualStyleBackColor = false;
@@ -201,21 +198,23 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(8, 22);
+            this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.Location = new System.Drawing.Point(6, 18);
+            this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(228, 20);
+            this.label1.Size = new System.Drawing.Size(280, 25);
             this.label1.TabIndex = 14;
             this.label1.Text = "Registrar Staff | Registrar";
             // 
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 16.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label4.ForeColor = System.Drawing.Color.Black;
-            this.label4.Location = new System.Drawing.Point(275, 84);
+            this.label4.Location = new System.Drawing.Point(262, 68);
+            this.label4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(352, 32);
+            this.label4.Size = new System.Drawing.Size(238, 24);
             this.label4.TabIndex = 24;
             this.label4.Text = "Welcome, Registrar Staff";
             // 
@@ -223,9 +222,10 @@
             // 
             this.label5.AutoSize = true;
             this.label5.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.Location = new System.Drawing.Point(285, 126);
+            this.label5.Location = new System.Drawing.Point(272, 92);
+            this.label5.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(485, 18);
+            this.label5.Size = new System.Drawing.Size(401, 15);
             this.label5.TabIndex = 30;
             this.label5.Text = "Maintain student records, assess tuation, enroll student and print reports.\r\n";
             // 
@@ -233,26 +233,29 @@
             // 
             this.panel4.Controls.Add(this.lblTotalofStudentsValue);
             this.panel4.Controls.Add(this.lblTotalofStudents);
-            this.panel4.Location = new System.Drawing.Point(301, 199);
+            this.panel4.Location = new System.Drawing.Point(275, 161);
+            this.panel4.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.panel4.Name = "panel4";
-            this.panel4.Size = new System.Drawing.Size(229, 132);
+            this.panel4.Size = new System.Drawing.Size(274, 227);
             this.panel4.TabIndex = 31;
             // 
             // lblTotalofStudentsValue
             // 
             this.lblTotalofStudentsValue.AutoSize = true;
-            this.lblTotalofStudentsValue.Location = new System.Drawing.Point(21, 72);
+            this.lblTotalofStudentsValue.Location = new System.Drawing.Point(16, 58);
+            this.lblTotalofStudentsValue.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblTotalofStudentsValue.Name = "lblTotalofStudentsValue";
-            this.lblTotalofStudentsValue.Size = new System.Drawing.Size(11, 16);
+            this.lblTotalofStudentsValue.Size = new System.Drawing.Size(10, 13);
             this.lblTotalofStudentsValue.TabIndex = 1;
             this.lblTotalofStudentsValue.Text = "-";
             // 
             // lblTotalofStudents
             // 
             this.lblTotalofStudents.AutoSize = true;
-            this.lblTotalofStudents.Location = new System.Drawing.Point(12, 15);
+            this.lblTotalofStudents.Location = new System.Drawing.Point(9, 12);
+            this.lblTotalofStudents.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblTotalofStudents.Name = "lblTotalofStudents";
-            this.lblTotalofStudents.Size = new System.Drawing.Size(112, 16);
+            this.lblTotalofStudents.Size = new System.Drawing.Size(93, 13);
             this.lblTotalofStudents.TabIndex = 0;
             this.lblTotalofStudents.Text = "Total Of Students:";
             // 
@@ -260,26 +263,29 @@
             // 
             this.panel5.Controls.Add(this.lblTotalofEnrolledStudentsValue);
             this.panel5.Controls.Add(this.label6);
-            this.panel5.Location = new System.Drawing.Point(629, 200);
+            this.panel5.Location = new System.Drawing.Point(715, 161);
+            this.panel5.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.panel5.Name = "panel5";
-            this.panel5.Size = new System.Drawing.Size(249, 131);
+            this.panel5.Size = new System.Drawing.Size(274, 227);
             this.panel5.TabIndex = 32;
             // 
             // lblTotalofEnrolledStudentsValue
             // 
             this.lblTotalofEnrolledStudentsValue.AutoSize = true;
-            this.lblTotalofEnrolledStudentsValue.Location = new System.Drawing.Point(24, 60);
+            this.lblTotalofEnrolledStudentsValue.Location = new System.Drawing.Point(18, 49);
+            this.lblTotalofEnrolledStudentsValue.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblTotalofEnrolledStudentsValue.Name = "lblTotalofEnrolledStudentsValue";
-            this.lblTotalofEnrolledStudentsValue.Size = new System.Drawing.Size(11, 16);
+            this.lblTotalofEnrolledStudentsValue.Size = new System.Drawing.Size(10, 13);
             this.lblTotalofEnrolledStudentsValue.TabIndex = 1;
             this.lblTotalofEnrolledStudentsValue.Text = "-";
             // 
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(13, 14);
+            this.label6.Location = new System.Drawing.Point(10, 11);
+            this.label6.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(156, 16);
+            this.label6.Size = new System.Drawing.Size(127, 13);
             this.label6.TabIndex = 0;
             this.label6.Text = "Total of Enrolled Student:";
             // 
@@ -287,17 +293,19 @@
             // 
             this.panel6.Controls.Add(this.lblTotalofSectionsValue);
             this.panel6.Controls.Add(this.lblSections);
-            this.panel6.Location = new System.Drawing.Point(958, 199);
+            this.panel6.Location = new System.Drawing.Point(1156, 161);
+            this.panel6.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.panel6.Name = "panel6";
-            this.panel6.Size = new System.Drawing.Size(264, 132);
+            this.panel6.Size = new System.Drawing.Size(274, 227);
             this.panel6.TabIndex = 33;
             // 
             // lblTotalofSectionsValue
             // 
             this.lblTotalofSectionsValue.AutoSize = true;
-            this.lblTotalofSectionsValue.Location = new System.Drawing.Point(19, 72);
+            this.lblTotalofSectionsValue.Location = new System.Drawing.Point(14, 58);
+            this.lblTotalofSectionsValue.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblTotalofSectionsValue.Name = "lblTotalofSectionsValue";
-            this.lblTotalofSectionsValue.Size = new System.Drawing.Size(11, 16);
+            this.lblTotalofSectionsValue.Size = new System.Drawing.Size(10, 13);
             this.lblTotalofSectionsValue.TabIndex = 1;
             this.lblTotalofSectionsValue.Text = "-";
             this.lblTotalofSectionsValue.Click += new System.EventHandler(this.lblTotalofSectionsValue_Click);
@@ -305,74 +313,19 @@
             // lblSections
             // 
             this.lblSections.AutoSize = true;
-            this.lblSections.Location = new System.Drawing.Point(19, 15);
+            this.lblSections.Location = new System.Drawing.Point(14, 12);
+            this.lblSections.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblSections.Name = "lblSections";
-            this.lblSections.Size = new System.Drawing.Size(62, 16);
+            this.lblSections.Size = new System.Drawing.Size(51, 13);
             this.lblSections.TabIndex = 0;
             this.lblSections.Text = "Sections:";
             // 
-            // panel7
-            // 
-            this.panel7.Controls.Add(this.lblCollectionsValue);
-            this.panel7.Controls.Add(this.lblCollectionToday);
-            this.panel7.Location = new System.Drawing.Point(301, 387);
-            this.panel7.Name = "panel7";
-            this.panel7.Size = new System.Drawing.Size(229, 131);
-            this.panel7.TabIndex = 34;
-            // 
-            // lblCollectionsValue
-            // 
-            this.lblCollectionsValue.AutoSize = true;
-            this.lblCollectionsValue.Location = new System.Drawing.Point(12, 63);
-            this.lblCollectionsValue.Name = "lblCollectionsValue";
-            this.lblCollectionsValue.Size = new System.Drawing.Size(11, 16);
-            this.lblCollectionsValue.TabIndex = 1;
-            this.lblCollectionsValue.Text = "-";
-            // 
-            // lblCollectionToday
-            // 
-            this.lblCollectionToday.AutoSize = true;
-            this.lblCollectionToday.Location = new System.Drawing.Point(12, 14);
-            this.lblCollectionToday.Name = "lblCollectionToday";
-            this.lblCollectionToday.Size = new System.Drawing.Size(116, 16);
-            this.lblCollectionToday.TabIndex = 0;
-            this.lblCollectionToday.Text = "Collections Today";
-            // 
-            // panel8
-            // 
-            this.panel8.Controls.Add(this.lblOutstandingBalanceValue);
-            this.panel8.Controls.Add(this.lblOutstandingBalance);
-            this.panel8.Location = new System.Drawing.Point(630, 387);
-            this.panel8.Name = "panel8";
-            this.panel8.Size = new System.Drawing.Size(248, 131);
-            this.panel8.TabIndex = 35;
-            // 
-            // lblOutstandingBalanceValue
-            // 
-            this.lblOutstandingBalanceValue.AutoSize = true;
-            this.lblOutstandingBalanceValue.Location = new System.Drawing.Point(23, 63);
-            this.lblOutstandingBalanceValue.Name = "lblOutstandingBalanceValue";
-            this.lblOutstandingBalanceValue.Size = new System.Drawing.Size(11, 16);
-            this.lblOutstandingBalanceValue.TabIndex = 1;
-            this.lblOutstandingBalanceValue.Text = "-";
-            // 
-            // lblOutstandingBalance
-            // 
-            this.lblOutstandingBalance.AutoSize = true;
-            this.lblOutstandingBalance.Location = new System.Drawing.Point(12, 14);
-            this.lblOutstandingBalance.Name = "lblOutstandingBalance";
-            this.lblOutstandingBalance.Size = new System.Drawing.Size(131, 16);
-            this.lblOutstandingBalance.TabIndex = 0;
-            this.lblOutstandingBalance.Text = "Outstanding Balance";
-            // 
             // RegistrarLandingPage
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.ClientSize = new System.Drawing.Size(1319, 719);
-            this.Controls.Add(this.panel8);
-            this.Controls.Add(this.panel7);
+            this.ClientSize = new System.Drawing.Size(1480, 696);
             this.Controls.Add(this.panel6);
             this.Controls.Add(this.panel5);
             this.Controls.Add(this.panel4);
@@ -380,9 +333,10 @@
             this.Controls.Add(this.label4);
             this.Controls.Add(this.panel3);
             this.Controls.Add(this.panel1);
-            this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "RegistrarLandingPage";
             this.Text = "RegistrarLandingPage";
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             this.panel3.ResumeLayout(false);
@@ -393,10 +347,6 @@
             this.panel5.PerformLayout();
             this.panel6.ResumeLayout(false);
             this.panel6.PerformLayout();
-            this.panel7.ResumeLayout(false);
-            this.panel7.PerformLayout();
-            this.panel8.ResumeLayout(false);
-            this.panel8.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -427,11 +377,5 @@
         private System.Windows.Forms.Panel panel6;
         private System.Windows.Forms.Label lblTotalofSectionsValue;
         private System.Windows.Forms.Label lblSections;
-        private System.Windows.Forms.Panel panel7;
-        private System.Windows.Forms.Label lblCollectionsValue;
-        private System.Windows.Forms.Label lblCollectionToday;
-        private System.Windows.Forms.Panel panel8;
-        private System.Windows.Forms.Label lblOutstandingBalanceValue;
-        private System.Windows.Forms.Label lblOutstandingBalance;
     }
 }

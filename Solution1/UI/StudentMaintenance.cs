@@ -1,8 +1,8 @@
 ﻿
 using System;
-using System.Windows.Forms;
 using System.Text.RegularExpressions;
 using System.Drawing;
+using System.Windows.Forms;
 using BusinessLogic.Repository;
 using Model;
 
@@ -11,6 +11,8 @@ namespace UI
     public partial class StudentMaintenance : Form
     {
         private readonly StudentRepository _studentRepository;
+        private readonly AssessmentRepository _assessmentRepository;
+
         private int selectedStudentId = 0;
 
         public StudentMaintenance()
@@ -18,6 +20,7 @@ namespace UI
             InitializeComponent();
 
             _studentRepository = new StudentRepository();
+            _assessmentRepository = new AssessmentRepository();
 
             _studentRepository.SeedSampleStudents();
 
@@ -47,7 +50,9 @@ namespace UI
         private bool IsValidName(string name)
         {
             return !string.IsNullOrWhiteSpace(name) &&
-                   Regex.IsMatch(name.Trim(), @"^[\p{L}\s'-]+$");
+                   Regex.IsMatch(
+                       name.Trim(),
+                       @"^[\p{L}\s'-]+$");
         }
 
         // CONTACT VALIDATION
@@ -92,14 +97,16 @@ namespace UI
 
             if (!IsValidName(txtLastName.Text))
             {
-                MessageBox.Show("Last Name must contain letters only.");
+                MessageBox.Show(
+                    "Last Name must contain letters only.");
                 txtLastName.Focus();
                 return false;
             }
 
             if (!IsValidName(txtFirstName.Text))
             {
-                MessageBox.Show("First Name must contain letters only.");
+                MessageBox.Show(
+                    "First Name must contain letters only.");
                 txtFirstName.Focus();
                 return false;
             }
@@ -108,7 +115,8 @@ namespace UI
             if (!string.IsNullOrWhiteSpace(txtMiddleName.Text) &&
                 !IsValidName(txtMiddleName.Text))
             {
-                MessageBox.Show("Middle Name must contain letters only.");
+                MessageBox.Show(
+                    "Middle Name must contain letters only.");
                 txtMiddleName.Focus();
                 return false;
             }
@@ -122,28 +130,32 @@ namespace UI
 
             if (!IsValidContact(txtContactInfo.Text))
             {
-                MessageBox.Show("Contact Number must contain numbers only.");
+                MessageBox.Show(
+                    "Contact Number must contain numbers only.");
                 txtContactInfo.Focus();
                 return false;
             }
 
             if (!IsValidName(txtGuardianName.Text))
             {
-                MessageBox.Show("Guardian Name must contain letters only.");
+                MessageBox.Show(
+                    "Guardian Name must contain letters only.");
                 txtGuardianName.Focus();
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(txtRelationship.Text))
             {
-                MessageBox.Show("Please enter the Relationship.");
+                MessageBox.Show(
+                    "Please enter the Relationship.");
                 txtRelationship.Focus();
                 return false;
             }
 
             if (!IsValidContact(txtGuardianContactInfo.Text))
             {
-                MessageBox.Show("Guardian Contact must contain numbers only.");
+                MessageBox.Show(
+                    "Guardian Contact must contain numbers only.");
                 txtGuardianContactInfo.Focus();
                 return false;
             }
@@ -151,23 +163,28 @@ namespace UI
             // STUDENT TYPE VALIDATION
             if (cbStudentType.SelectedIndex == -1)
             {
-                MessageBox.Show("Please select Student Type.");
+                MessageBox.Show(
+                    "Please select Student Type.");
                 cbStudentType.Focus();
                 return false;
             }
 
             if (cbStudentType.Text != "New Student")
             {
-                if (string.IsNullOrWhiteSpace(txtPreviousSchool.Text))
+                if (string.IsNullOrWhiteSpace(
+                    txtPreviousSchool.Text))
                 {
-                    MessageBox.Show("Please enter the Previous School.");
+                    MessageBox.Show(
+                        "Please enter the Previous School.");
                     txtPreviousSchool.Focus();
                     return false;
                 }
 
-                if (string.IsNullOrWhiteSpace(txtPreviousSchoolYear.Text))
+                if (string.IsNullOrWhiteSpace(
+                    txtPreviousSchoolYear.Text))
                 {
-                    MessageBox.Show("Please enter the Previous School Year.");
+                    MessageBox.Show(
+                        "Please enter the Previous School Year.");
                     txtPreviousSchoolYear.Focus();
                     return false;
                 }
@@ -183,7 +200,8 @@ namespace UI
             {
                 dgvStudents.AutoGenerateColumns = true;
                 dgvStudents.DataSource = null;
-                dgvStudents.DataSource = _studentRepository.GetAll();
+                dgvStudents.DataSource =
+                    _studentRepository.GetAll();
 
                 ApplyStudentGridDesign();
             }
@@ -193,8 +211,7 @@ namespace UI
                     "Unable to load students: " + ex.Message,
                     "Database Error",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -214,26 +231,21 @@ namespace UI
 
             dgvStudents.ScrollBars = ScrollBars.Both;
 
-            // SHOW ROW SELECTOR
             dgvStudents.RowHeadersVisible = true;
             dgvStudents.RowHeadersWidth = 60;
 
-            // COMPACT HEADER AND ROW HEIGHT
             dgvStudents.ColumnHeadersHeightSizeMode =
                 DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
             dgvStudents.ColumnHeadersHeight = 23;
             dgvStudents.RowTemplate.Height = 30;
 
-
-            // ALIGNMENT
             dgvStudents.ColumnHeadersDefaultCellStyle.Alignment =
                 DataGridViewContentAlignment.MiddleLeft;
 
             dgvStudents.DefaultCellStyle.Alignment =
                 DataGridViewContentAlignment.MiddleLeft;
 
-            // SELECTED ROW COLOR
             dgvStudents.DefaultCellStyle.SelectionBackColor =
                 SystemColors.Highlight;
 
@@ -246,7 +258,6 @@ namespace UI
             dgvStudents.RowsDefaultCellStyle.SelectionForeColor =
                 SystemColors.HighlightText;
 
-            // CELL STYLE
             dgvStudents.DefaultCellStyle.WrapMode =
                 DataGridViewTriState.False;
 
@@ -283,17 +294,15 @@ namespace UI
             if (dgvStudents.Columns.Count == 0)
                 return;
 
-            // HIDE UNNECESSARY COLUMNS
             if (dgvStudents.Columns.Contains("StudentId"))
                 dgvStudents.Columns["StudentId"].Visible = false;
 
             if (dgvStudents.Columns.Contains("FullName"))
                 dgvStudents.Columns["FullName"].Visible = false;
 
-            // STUDENT TYPE FIRST
-            SetStudentColumn("StudentType", "Student Type", 200);
+            SetStudentColumn(
+                "StudentType", "Student Type", 200);
 
-            // PERSONAL INFORMATION
             SetStudentColumn("LRN", "LRN", 120);
             SetStudentColumn("LastName", "Last Name", 185);
             SetStudentColumn("FirstName", "First Name", 188);
@@ -301,42 +310,43 @@ namespace UI
             SetStudentColumn("Gender", "Gender", 110);
             SetStudentColumn("DateOfBirth", "Date of Birth", 150);
 
-            // CONTACT INFORMATION
-            SetStudentColumn("ContactNo", "Contact Number", 160);
-            SetStudentColumn("GuardianName", "Guardian Name", 200);
-            SetStudentColumn("Relationship", "Relationship", 150);
-            SetStudentColumn("GuardianContact", "Guardian Contact", 170);
+            SetStudentColumn(
+                "ContactNo", "Contact Number", 160);
+
+            SetStudentColumn(
+                "GuardianName", "Guardian Name", 200);
+
+            SetStudentColumn(
+                "Relationship", "Relationship", 150);
+
+            SetStudentColumn(
+                "GuardianContact", "Guardian Contact", 170);
+
             SetStudentColumn("Address", "Address", 280);
 
-            // PREVIOUS SCHOOL INFORMATION
-            SetStudentColumn("PreviousSchool", "Previous School", 250);
+            SetStudentColumn(
+                "PreviousSchool", "Previous School", 250);
 
             SetStudentColumn(
                 "PreviousSchoolYear",
                 "Previous School Year",
-                180
-            );
+                180);
 
-            // DOCUMENT REQUIREMENTS
             SetStudentColumn(
                 "HasBirthCertificate",
                 "Birth Certificate",
-                160
-            );
+                160);
 
             SetStudentColumn(
                 "HasGoodMoral",
                 "Good Moral",
-                140
-            );
+                140);
 
             SetStudentColumn(
                 "HasForm138",
                 "Form 138",
-                130
-            );
+                130);
 
-            // ENSURE STUDENT TYPE IS FIRST
             if (dgvStudents.Columns.Contains("StudentType"))
             {
                 dgvStudents.Columns["StudentType"].DisplayIndex = 0;
@@ -354,16 +364,21 @@ namespace UI
                 LastName = txtLastName.Text.Trim(),
                 FirstName = txtFirstName.Text.Trim(),
 
-                MiddleName = string.IsNullOrWhiteSpace(txtMiddleName.Text)
+                MiddleName =
+                    string.IsNullOrWhiteSpace(txtMiddleName.Text)
                     ? null
                     : txtMiddleName.Text.Trim(),
 
                 Gender = cbGender.Text,
                 DateOfBirth = dtpDateOfBirth.Value,
+
                 ContactNo = txtContactInfo.Text.Trim(),
                 GuardianName = txtGuardianName.Text.Trim(),
                 Relationship = txtRelationship.Text.Trim(),
-                GuardianContact = txtGuardianContactInfo.Text.Trim(),
+
+                GuardianContact =
+                    txtGuardianContactInfo.Text.Trim(),
+
                 Address = txtAddress.Text.Trim(),
 
                 StudentType = cbStudentType.Text,
@@ -378,7 +393,9 @@ namespace UI
                     ? null
                     : txtPreviousSchoolYear.Text.Trim(),
 
-                HasBirthCertificate = chkBirthCertificate.Checked,
+                HasBirthCertificate =
+                    chkBirthCertificate.Checked,
+
                 HasGoodMoral = chkGoodMoral.Checked,
                 HasForm138 = chkForm138.Checked
             };
@@ -428,12 +445,14 @@ namespace UI
             this.Hide();
         }
 
-        private void btnStudentMaintenance_Click(object sender, EventArgs e)
+        private void btnStudentMaintenance_Click(
+            object sender, EventArgs e)
         {
         }
 
         // STUDENT ASSESSMENT
-        private void btnStudentAssesssment_Click(object sender, EventArgs e)
+        private void btnStudentAssesssment_Click(
+            object sender, EventArgs e)
         {
             StudentAssessment StudentAssessmentForm =
                 new StudentAssessment();
@@ -443,7 +462,8 @@ namespace UI
         }
 
         // SEARCH STUDENT ACCOUNT
-        private void btnSearchStudentAccount_Click(object sender, EventArgs e)
+        private void btnSearchStudentAccount_Click(
+            object sender, EventArgs e)
         {
             SearchStudentAccountREG SearchStudentAccount =
                 new SearchStudentAccountREG();
@@ -453,7 +473,8 @@ namespace UI
         }
 
         // STUDENT INFORMATION REPORT
-        private void btnStudentInformationReport_Click(object sender, EventArgs e)
+        private void btnStudentInformationReport_Click(
+            object sender, EventArgs e)
         {
             StudentInformationReport studentInformationReportForm =
                 new StudentInformationReport();
@@ -463,7 +484,8 @@ namespace UI
         }
 
         // LOGOUT
-        private void buttonLogOut_Click(object sender, EventArgs e)
+        private void buttonLogOut_Click(
+            object sender, EventArgs e)
         {
             if (MessageBox.Show(
                 "Are you sure you want to log out?",
@@ -474,7 +496,8 @@ namespace UI
             }
         }
 
-        private void StudentMaintenance_Load(object sender, EventArgs e)
+        private void StudentMaintenance_Load(
+            object sender, EventArgs e)
         {
         }
 
@@ -490,7 +513,8 @@ namespace UI
 
                 _studentRepository.Add(student);
 
-                MessageBox.Show("Student added successfully!");
+                MessageBox.Show(
+                    "Student added successfully!");
 
                 LoadStudents();
                 ClearForm();
@@ -512,19 +536,29 @@ namespace UI
             DataGridViewRow row = dgvStudents.Rows[e.RowIndex];
 
             selectedStudentId =
-                Convert.ToInt32(row.Cells["StudentId"].Value);
+                Convert.ToInt32(
+                    row.Cells["StudentId"].Value);
 
-            txtLRN.Text = row.Cells["LRN"].Value?.ToString();
-            txtLastName.Text = row.Cells["LastName"].Value?.ToString();
-            txtFirstName.Text = row.Cells["FirstName"].Value?.ToString();
-            txtMiddleName.Text = row.Cells["MiddleName"].Value?.ToString();
+            txtLRN.Text =
+                row.Cells["LRN"].Value?.ToString();
 
-            cbGender.Text = row.Cells["Gender"].Value?.ToString();
+            txtLastName.Text =
+                row.Cells["LastName"].Value?.ToString();
+
+            txtFirstName.Text =
+                row.Cells["FirstName"].Value?.ToString();
+
+            txtMiddleName.Text =
+                row.Cells["MiddleName"].Value?.ToString();
+
+            cbGender.Text =
+                row.Cells["Gender"].Value?.ToString();
 
             if (row.Cells["DateOfBirth"].Value != null)
             {
                 dtpDateOfBirth.Value =
-                    Convert.ToDateTime(row.Cells["DateOfBirth"].Value);
+                    Convert.ToDateTime(
+                        row.Cells["DateOfBirth"].Value);
             }
 
             txtContactInfo.Text =
@@ -555,13 +589,16 @@ namespace UI
             UpdateStudentTypeFields();
 
             chkBirthCertificate.Checked =
-                Convert.ToBoolean(row.Cells["HasBirthCertificate"].Value);
+                Convert.ToBoolean(
+                    row.Cells["HasBirthCertificate"].Value);
 
             chkGoodMoral.Checked =
-                Convert.ToBoolean(row.Cells["HasGoodMoral"].Value);
+                Convert.ToBoolean(
+                    row.Cells["HasGoodMoral"].Value);
 
             chkForm138.Checked =
-                Convert.ToBoolean(row.Cells["HasForm138"].Value);
+                Convert.ToBoolean(
+                    row.Cells["HasForm138"].Value);
         }
 
         // UPDATE STUDENT
@@ -571,7 +608,9 @@ namespace UI
             {
                 if (selectedStudentId == 0)
                 {
-                    MessageBox.Show("Please select a student first.");
+                    MessageBox.Show(
+                        "Please select a student first.");
+
                     return;
                 }
 
@@ -582,7 +621,8 @@ namespace UI
 
                 _studentRepository.Update(student);
 
-                MessageBox.Show("Student updated successfully!");
+                MessageBox.Show(
+                    "Student updated successfully!");
 
                 LoadStudents();
                 ClearForm();
@@ -600,22 +640,48 @@ namespace UI
             {
                 if (selectedStudentId == 0)
                 {
-                    MessageBox.Show("Please select a student first.");
+                    MessageBox.Show(
+                        "Please select a student first.",
+                        "No Student Selected",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
                     return;
                 }
 
+                // CHECK IF STUDENT IS ENROLLED
+                bool isEnrolled =
+                    _assessmentRepository.HasAnyEnrollment(
+                        selectedStudentId);
+
+                if (isEnrolled)
+                {
+                    MessageBox.Show(
+                        "This student cannot be deleted because the student is already enrolled.\n\n" +
+                        "Enrolled student records must be maintained in the system.",
+                        "Delete Restricted",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+
+                // CONFIRM DELETE
                 DialogResult result = MessageBox.Show(
                     "Are you sure you want to delete this student?",
                     "Confirm Delete",
                     MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Warning
-                );
+                    MessageBoxIcon.Warning);
 
                 if (result == DialogResult.Yes)
                 {
                     _studentRepository.Delete(selectedStudentId);
 
-                    MessageBox.Show("Student deleted successfully!");
+                    MessageBox.Show(
+                        "Student deleted successfully!",
+                        "Success",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
 
                     LoadStudents();
                     ClearForm();
@@ -623,7 +689,11 @@ namespace UI
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Error");
+                MessageBox.Show(
+                    "Unable to delete student: " + ex.Message,
+                    "Delete Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -632,7 +702,8 @@ namespace UI
         {
             try
             {
-                string searchText = txtSearchStudents.Text.Trim();
+                string searchText =
+                    txtSearchStudents.Text.Trim();
 
                 dgvStudents.DataSource = null;
 
@@ -649,8 +720,7 @@ namespace UI
                     "Search failed: " + ex.Message,
                     "Error",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -658,6 +728,11 @@ namespace UI
         private void btnClear_Click(object sender, EventArgs e)
         {
             ClearForm();
+        }
+
+        private void panel1_Paint(
+            object sender, PaintEventArgs e)
+        {
         }
     }
 }
