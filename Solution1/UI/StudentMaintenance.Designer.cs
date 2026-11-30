@@ -82,7 +82,7 @@
             this.txtPreviousSchoolYear = new System.Windows.Forms.TextBox();
             this.label10 = new System.Windows.Forms.Label();
             this.txtPreviousSchool = new System.Windows.Forms.TextBox();
-            this.button1 = new System.Windows.Forms.Button();
+            this.btnDrop = new System.Windows.Forms.Button();
             this.panel1.SuspendLayout();
             this.panel3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvStudents)).BeginInit();
@@ -701,16 +701,16 @@
             this.txtPreviousSchool.Size = new System.Drawing.Size(306, 23);
             this.txtPreviousSchool.TabIndex = 68;
             // 
-            // button1
+            // btnDrop
             // 
-            this.button1.BackColor = System.Drawing.Color.Salmon;
-            this.button1.Location = new System.Drawing.Point(987, 427);
-            this.button1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(141, 35);
-            this.button1.TabIndex = 72;
-            this.button1.Text = "DROP";
-            this.button1.UseVisualStyleBackColor = false;
+            this.btnDrop.BackColor = System.Drawing.Color.Salmon;
+            this.btnDrop.Location = new System.Drawing.Point(987, 427);
+            this.btnDrop.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.btnDrop.Name = "btnDrop";
+            this.btnDrop.Size = new System.Drawing.Size(141, 35);
+            this.btnDrop.TabIndex = 72;
+            this.btnDrop.Text = "DROP";
+            this.btnDrop.UseVisualStyleBackColor = false;
             // 
             // StudentMaintenance
             // 
@@ -718,7 +718,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ButtonHighlight;
             this.ClientSize = new System.Drawing.Size(1727, 696);
-            this.Controls.Add(this.button1);
+            this.Controls.Add(this.btnDrop);
             this.Controls.Add(this.gbStudentType);
             this.Controls.Add(this.cbStudentType);
             this.Controls.Add(this.label8);
@@ -833,6 +833,6 @@
         private System.Windows.Forms.TextBox txtPreviousSchoolYear;
         private System.Windows.Forms.Label label10;
         private System.Windows.Forms.TextBox txtPreviousSchool;
-        private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.Button btnDrop;
     }
 }
